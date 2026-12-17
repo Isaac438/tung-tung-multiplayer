@@ -12,6 +12,7 @@ player_registry = {
             "x": 0.0,
             "y": 0.0
         },
+        "id": 0,
         "name": "slender"
     }
 }
@@ -35,6 +36,7 @@ def join():
             "x": 0.0,
             "y": 0.0
         },
+        "id": id,
         "name": name
     }
     return {"your_id": id}
