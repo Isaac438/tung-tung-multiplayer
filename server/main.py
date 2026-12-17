@@ -10,8 +10,7 @@ player_registry = {
     0: {
         "position": {
             "x": 0.0,
-            "y": 0.0,
-            "z": 0.0
+            "y": 0.0
         },
         "name": "slender"
     }
@@ -52,7 +51,7 @@ def talk_to(ws):
         position["y"] = remote_player_position["y"]
         ws.send(json.dumps(player_registry))
 
-@app.route("/leave", methods=["POST"])
+@app.post("/leave")
 def leave():
     data = request.get_json()
     id = data.get("id")
