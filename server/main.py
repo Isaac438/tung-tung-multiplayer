@@ -6,33 +6,39 @@ app = Flask(__name__)
 sock = Sock(app)
 
 players_joined = 0
-player_registry = {}
+player_registry = {
+    0: {
+        "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "name": "slender"
+    }
+}
 
 def gen_id():
     global players_joined
     players_joined += 1
     return players_joined
 
-@app.route("/players")
+@app.route("/monitor")
 def players():
     return player_registry
 
-@app.route("/join")
+@app.post("/join")
 def join():
+    data = json.loads(request.get_json())
+    name = data.get("name")
     id = gen_id()
     player_registry[id] = {
         "position": {
             "x": 0.0,
             "y": 0.0
-        }
+        },
+        "name": name
     }
     return {"your_id": id}
-
-@app.route("/")
-def all():
-    return {
-        "players": player_registry
-    }
 
 @sock.route("/ws")
 def talk_to(ws):
