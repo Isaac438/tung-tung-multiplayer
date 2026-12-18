@@ -5,8 +5,9 @@ extends HTTPRequest
 @export var tung: PackedScene
 @onready var other_players: Node2D = $/root/World/other_players
 
-const SMOOTHING := 80
+const SMOOTHING := 35
 
+var local_player_registry = {}
 var socket := WebSocketPeer.new()
 
 func _ready() -> void:
@@ -33,6 +34,15 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 	var received = JSON.parse_string(body.get_string_from_utf8())
 	print(received)
 	global.my_info["id"] = str(received["your_id"])
+	player.collision_layer = int(global.my_info["id"])
+	local_player_registry[player.name] = {
+		"position": {
+			"x": 0.0,
+			"y": 0.0
+		},
+		"username": global.my_info["username"],
+		"id": global.my_info["id"]
+	}
 	print("received player id")
 	var error := socket.connect_to_url("ws://"+global.url+"/ws")
 	if error != OK:
@@ -44,6 +54,20 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 	
 var t := 0.0
 func _process(delta: float) -> void:
+	#region smoothing
+	for local_player_id in local_player_registry:
+		var local_player := other_players.get_node_or_null(str(local_player_id))
+		if !local_player:
+			continue
+		var from: Vector2 = local_player.global_position
+		var to: Dictionary = local_player_registry[local_player_id]["position"]
+		local_player.global_position = Vector2(
+			move_toward(from.x, to["x"], delta*SMOOTHING*abs(to["x"]-from.x)),
+			move_toward(from.y, to["y"], delta*SMOOTHING*abs(to["y"]-from.y)),
+		)
+
+	#endregion
+	
 	t += delta
 	if t > 0.05:
 		socket.poll()
@@ -60,20 +84,29 @@ func _process(delta: float) -> void:
 						var local_player = other_players.get_node_or_null(str(received_player["id"]))
 						if local_player:
 							#player already exists locally
-							local_player.global_position = Vector2(
-								move_toward(local_player.global_position.x, received_player["position"]["x"], delta*SMOOTHING*abs(received_player["position"]["x"]-local_player.global_position.x)),
-								move_toward(local_player.global_position.y, received_player["position"]["y"], delta*SMOOTHING*abs(received_player["position"]["y"]-local_player.global_position.y)),
-							)
+							local_player_registry[received_id]["position"] = {
+								"x": received_player["position"]["x"],
+								"y": received_player["position"]["y"]
+							}
 						else:
 							#create new player
 							print("creating new player: ", received_player["id"])
 							var new_player = other_player.instantiate()
 							other_players.add_child(new_player)
 							new_player.name = str(received_player["id"])
+							new_player.collision_layer = int(player.name)
 							new_player.global_position = Vector2(
 								received_player["position"]["x"],
 								received_player["position"]["y"]
 							)
+							local_player_registry[new_player.name] = {
+								"position": {
+									"x": received_player["position"]["x"],
+									"y": received_player["position"]["y"]
+								},
+								"username": received_player["username"],
+								"id": received_player["id"]
+							}
 				
 			#sending
 			socket.send_text(JSON.stringify({

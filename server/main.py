@@ -13,7 +13,7 @@ player_registry = {
             "y": 0.0
         },
         "id": "0",
-        "name": "slender"
+        "username": "slender"
     }
 }
 
@@ -29,7 +29,7 @@ def players():
 @app.post("/join")
 def join():
     data = request.get_json()
-    name = data.get("name")
+    name = data.get("username")
     id = gen_id()
     player_registry[id] = {
         "position": {
@@ -37,7 +37,7 @@ def join():
             "y": 0.0
         },
         "id": id,
-        "name": name
+        "username": name
     }
     return {"your_id": id}
 
