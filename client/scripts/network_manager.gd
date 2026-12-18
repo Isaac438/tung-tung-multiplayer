@@ -3,6 +3,7 @@ extends HTTPRequest
 @export var player: PackedScene
 @export var other_player: PackedScene
 @export var slender: PackedScene
+@onready var other_players: Node2D = $/root/Main/World/other_players
 
 var socket := WebSocketPeer.new()
 
@@ -50,6 +51,15 @@ func _process(_delta: float) -> void:
 						#player already exists locally
 						local_player.global_position = Vector3(
 							
+						)
+					else:
+						#create new player
+						var new_player = other_player.instantiate()
+						other_players.add_child(new_player)
+						new_player.global_position = Vector3(
+							received_player["position"]["x"],
+							received_player["position"]["y"],
+							received_player["position"]["z"]
 						)
 			
 		#sending
