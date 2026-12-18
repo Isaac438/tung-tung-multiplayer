@@ -2,7 +2,11 @@
 
 [ext_resource type="PackedScene" uid="uid://c3m4lvv0gn72j" path="res://scenes/player.tscn" id="1_o5qli"]
 [ext_resource type="Texture2D" uid="uid://fsy6x54qgvik" path="res://assets/New Piskel(3).png" id="1_sugp2"]
+[ext_resource type="Script" uid="uid://d2v22h6sotnji" path="res://scripts/ui.gd" id="1_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://xj4tlh47wsch" path="res://assets/map.png" id="2_0wfyh"]
+[ext_resource type="Script" uid="uid://diuswypjtflj0" path="res://scripts/network_manager.gd" id="4_jyhfs"]
+
+[sub_resource type="Theme" id="Theme_tbgi4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sugp2"]
 texture = ExtResource("1_sugp2")
@@ -17,6 +21,44 @@ sources/2 = SubResource("TileSetAtlasSource_sugp2")
 
 [node name="World" type="Node2D" unique_id=352010830]
 
+[node name="ui" type="CanvasLayer" parent="." unique_id=716420734]
+script = ExtResource("1_tbgi4")
+
+[node name="Background" type="TextureRect" parent="ui" unique_id=913560553]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 19
+size_flags_vertical = 19
+texture = ExtResource("2_0wfyh")
+
+[node name="CenterContainer" type="CenterContainer" parent="ui" unique_id=1938650725]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -34.5
+offset_top = -21.5
+offset_right = 34.5
+offset_bottom = 21.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/CenterContainer" unique_id=124081340]
+layout_mode = 2
+
+[node name="URLInput" type="LineEdit" parent="ui/CenterContainer/VBoxContainer" unique_id=1122365106]
+layout_mode = 2
+theme = SubResource("Theme_tbgi4")
+placeholder_text = "url"
+
+[node name="Join" type="Button" parent="ui/CenterContainer/VBoxContainer" unique_id=506527151]
+layout_mode = 2
+text = "join"
+
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
 tile_set = SubResource("TileSet_g2els")
 
@@ -26,3 +68,11 @@ texture = ExtResource("2_0wfyh")
 
 [node name="Player" parent="." unique_id=651468521 instance=ExtResource("1_o5qli")]
 position = Vector2(555, 308)
+
+[node name="NetworkManager" type="HTTPRequest" parent="." unique_id=1679748684]
+script = ExtResource("4_jyhfs")
+
+[node name="other_players" type="Node2D" parent="." unique_id=974249247]
+
+[connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
+[connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

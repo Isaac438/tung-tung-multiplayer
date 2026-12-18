@@ -17,8 +17,8 @@ config/icon="res://assets/icon.svg"
 
 [autoload]
 
-Global="*uid://fs6fxdxa7wbk"
 global="*uid://fs6fxdxa7wbk"
+Global="*uid://fs6fxdxa7wbk"
 
 [display]
 

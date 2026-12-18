@@ -3,18 +3,23 @@ extends HTTPRequest
 @export var player: PackedScene
 @export var other_player: PackedScene
 @export var slender: PackedScene
-@onready var other_players: Node2D = $/root/Main/World/other_players
+@onready var other_players: Node2D = $/root/World/other_players
+
+const SMOOTHING := 1
 
 var socket := WebSocketPeer.new()
 
 func _ready() -> void:
 	set_process(false)
-	request_completed.connect(join_completed)
 
+func start() -> void:
+	request_completed.connect(join_completed)
+	
 	var payload = {
 		"username": global.my_info["username"]
 	}
 	
+	print("attempting to join: ", global.url)
 	request(global.url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
 
 func join_completed(result, response_code, _headers, body: PackedByteArray) -> void:
@@ -34,7 +39,7 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		return
 	set_process(true)
 	
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	socket.poll()
 	var state = socket.get_ready_state()
 	
@@ -50,7 +55,9 @@ func _process(_delta: float) -> void:
 					if local_player:
 						#player already exists locally
 						local_player.global_position = Vector3(
-							
+							move_toward(local_player.global_position.x, received_player["x"], delta*SMOOTHING),
+							move_toward(local_player.global_position.x, received_player["y"], delta*SMOOTHING),
+							move_toward(local_player.global_position.x, received_player["z"], delta*SMOOTHING),
 						)
 					else:
 						#create new player
