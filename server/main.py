@@ -12,7 +12,7 @@ player_registry = {
             "x": 0.0,
             "y": 0.0
         },
-        "id": 0,
+        "id": "0",
         "name": "slender"
     }
 }
@@ -20,7 +20,7 @@ player_registry = {
 def gen_id():
     global players_joined
     players_joined += 1
-    return players_joined
+    return str(players_joined)
 
 @app.route("/monitor")
 def players():
@@ -28,7 +28,7 @@ def players():
 
 @app.post("/join")
 def join():
-    data = json.loads(request.get_json())
+    data = request.get_json()
     name = data.get("name")
     id = gen_id()
     player_registry[id] = {

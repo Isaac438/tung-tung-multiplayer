@@ -2,6 +2,6 @@ extends Node
 
 var my_info = {
 	"username": "",
-	"id": -1
+	"id": ""
 }
 var url = "localhost:8080"

@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://d2v22h6sotnji" path="res://scripts/ui.gd" id="1_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://xj4tlh47wsch" path="res://assets/map.png" id="2_0wfyh"]
 [ext_resource type="Script" uid="uid://diuswypjtflj0" path="res://scripts/network_manager.gd" id="4_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://cj61onyct6bvj" path="res://scenes/other_player.tscn" id="6_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://bs6r2ifpvx7tw" path="res://scenes/tung.tscn" id="7_tipki"]
 
 [sub_resource type="Theme" id="Theme_tbgi4"]
 
@@ -71,6 +73,8 @@ position = Vector2(555, 308)
 
 [node name="NetworkManager" type="HTTPRequest" parent="." unique_id=1679748684]
 script = ExtResource("4_jyhfs")
+other_player = ExtResource("6_o6xl0")
+tung = ExtResource("7_tipki")
 
 [node name="other_players" type="Node2D" parent="." unique_id=974249247]
 
