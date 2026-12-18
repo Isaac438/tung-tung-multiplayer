@@ -1,18 +1,28 @@
 [gd_scene format=3 uid="uid://ctr8nfgaksaro"]
 
 [ext_resource type="PackedScene" uid="uid://c3m4lvv0gn72j" path="res://scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="Texture2D" uid="uid://fsy6x54qgvik" path="res://assets/New Piskel(3).png" id="1_sugp2"]
 [ext_resource type="Texture2D" uid="uid://xj4tlh47wsch" path="res://assets/map.png" id="2_0wfyh"]
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sugp2"]
+texture = ExtResource("1_sugp2")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+
 [sub_resource type="TileSet" id="TileSet_g2els"]
+physics_layer_0/collision_layer = 1
+sources/2 = SubResource("TileSetAtlasSource_sugp2")
 
 [node name="World" type="Node2D" unique_id=352010830]
 
-[node name="Player" parent="." unique_id=651468521 instance=ExtResource("1_o5qli")]
-position = Vector2(555, 308)
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
+tile_set = SubResource("TileSet_g2els")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1799721738]
 scale = Vector2(12.5, 12.5)
 texture = ExtResource("2_0wfyh")
 
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
-tile_set = SubResource("TileSet_g2els")
+[node name="Player" parent="." unique_id=651468521 instance=ExtResource("1_o5qli")]
+position = Vector2(555, 308)
