@@ -74,9 +74,10 @@ position = Vector2(555, 308)
 [node name="NetworkManager" type="HTTPRequest" parent="." unique_id=1679748684]
 script = ExtResource("4_jyhfs")
 other_player = ExtResource("6_o6xl0")
-tung = ExtResource("7_tipki")
 
 [node name="other_players" type="Node2D" parent="." unique_id=974249247]
+
+[node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
 
 [connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
 [connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

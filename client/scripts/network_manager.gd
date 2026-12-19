@@ -2,8 +2,8 @@ extends HTTPRequest
 
 @onready var player := $/root/World/Player
 @export var other_player: PackedScene
-@export var tung: PackedScene
 @onready var other_players: Node2D = $/root/World/other_players
+@onready var tungtung: CharacterBody2D = $/root/World/Tung
 
 const SMOOTHING := 35
 
@@ -56,7 +56,11 @@ var t := 0.0
 func _process(delta: float) -> void:
 	#region smoothing
 	for local_player_id in local_player_registry:
-		var local_player := other_players.get_node_or_null(str(local_player_id))
+		var local_player: Node
+		if local_player_id == "0":
+			local_player = tungtung
+		else:
+			local_player = other_players.get_node_or_null(str(local_player_id))
 		if !local_player:
 			continue
 		var from: Vector2 = local_player.global_position
@@ -80,7 +84,7 @@ func _process(delta: float) -> void:
 				var received_dict = JSON.parse_string(packet.get_string_from_utf8())
 				for received_id in received_dict:
 					var received_player: Dictionary = received_dict[received_id]
-					if received_id != "0" and received_player["id"] != global.my_info["id"]:
+					if received_player["id"] != global.my_info["id"]:
 						var local_player = other_players.get_node_or_null(str(received_player["id"]))
 						if local_player:
 							#player already exists locally
