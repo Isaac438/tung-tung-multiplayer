@@ -2,12 +2,15 @@ extends CharacterBody2D
 
 
 const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
+const SPRINT_SPEED = 600
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var direction = Input.get_vector("left", "right", "up", "down")
-	if direction:
+	var sprinting = Input.is_action_pressed("sprint")
+	if direction and sprinting:
+		velocity = direction * SPRINT_SPEED
+	elif direction:
 		velocity = direction * SPEED
 	else:
 		velocity = Vector2.ZERO
