@@ -308,9 +308,9 @@ quickjoin={
 "shift_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 81,
+"physical_keycode": 74,
 "key_label": 0,
-"unicode": 113,
+"unicode": 106,
 "location": 0,
 "echo": false,
 "script": null

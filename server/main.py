@@ -6,6 +6,10 @@ import json
 import math
 import time
 
+TUNG_SPEED = 100
+peint = print
+prnt = print
+
 app = Flask(__name__)
 sock = Sock(app)
 
@@ -78,10 +82,11 @@ def tung_update():
         print(e)
     target: dict = {
         "x": 0.0,
-        "y": 0.0
+        "y": 0.0,
+        "id": "0"
     }
 
-    last_loop = 0.0
+    last_loop = time.perf_counter()
     while True:
         now = time.perf_counter()
         delta = now - last_loop
@@ -90,31 +95,45 @@ def tung_update():
         closest_player = {}
         with registry_lock:
             for player in player_registry.values():
-                if player["id"] == "0" or player["id"]:
+                if player["id"] == "0": #if is triple t
                     continue
+                #print(player)
                 distance = math.dist((player["position"]["x"], player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
-                if distance > 100:
-                    continue
+                # if distance > MAP_SIZE:
+                #     continue
 
-                if closest_player == {}:
+                if closest_player == {}: #if no closest player has been decided
                     closest_player = player
-                elif math.dist((closest_player["position"]["x"], closest_player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"])) < distance:
-                    closest_player = player
+                else:
+                    closest_distance = math.dist((closest_player["position"]["x"], closest_player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
+                    #print(closest_distance, distance)
+                    if closest_distance >= distance:
+                        closest_player = player
 
             if closest_player != {}:
+                #print(closest_player)
+                if target["id"] != closest_player["id"]:
+                    print("changing target to player: ", closest_player["id"], " at pos: (", target["x"], ",", target["y"], ")")
+                elif target["x"] != closest_player["position"]["x"] or target["y"] != closest_player["position"]["y"]:
+                    peint("target moved to: ", closest_player["position"])
+
                 target = closest_player["position"]
-                print("changing target to player: ", closest_player["id"], " at pos: (", closest_player["position"]["x"], ",", closest_player["position"]["y"], ")")
+                target["id"] = closest_player["id"]
 
             #moving tung to target
-            if target["x"] > player_registry["0"]["position"]["x"]:
-                player_registry["0"]["position"]["x"] += 1*delta
-            elif target["x"] < player_registry["0"]["position"]["x"]:
-                player_registry["0"]["position"]["x"] -= 1*delta
+            #print("target: ", target["x"], " position: ", player_registry["0"]["position"]["x"], " name: ", player_registry["0"]["username"])
+            tung_pos = player_registry["0"]["position"]
 
-            if target["y"] > player_registry["0"]["position"]["y"]:
-                player_registry["0"]["position"]["y"] += 1*delta
-            elif target["y"] < player_registry["0"]["position"]["y"]:
-                player_registry["0"]["position"]["y"] -= 1*delta
+            dx = target["x"] - tung_pos["x"]
+            dy = target["y"] - tung_pos["y"]
+
+            distance = math.hypot(dx, dy)
+
+            if distance > 0:
+                step = min(TUNG_SPEED * delta, distance)
+
+                tung_pos["x"] += (dx / distance) * step
+                tung_pos["y"] += (dy / distance) * step
 
 
 

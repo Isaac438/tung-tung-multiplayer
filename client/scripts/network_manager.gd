@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 								"x": received_player["position"]["x"],
 								"y": received_player["position"]["y"]
 							}
-						else:
+						elif received_id != "0":
 							#create new player
 							print("creating new player: ", received_player["id"])
 							var new_player = other_player.instantiate()
