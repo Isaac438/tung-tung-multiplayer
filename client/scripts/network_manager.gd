@@ -4,10 +4,20 @@ extends HTTPRequest
 @export var other_player: PackedScene
 @onready var other_players: Node2D = $/root/World/other_players
 @onready var tungtung: CharacterBody2D = $/root/World/Tung
+@onready var ui: CanvasLayer = $/root/World/ui
 
 const SMOOTHING := 35
 
-var local_player_registry = {}
+var local_player_registry = {
+	"0": {
+		"position": {
+			"x": 0.0,
+			"y": 0.0
+		},
+		"id": "0",
+		"username": "tungtung"
+	}
+}
 var socket := WebSocketPeer.new()
 
 func _ready() -> void:
@@ -33,6 +43,12 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 	
 	var received = JSON.parse_string(body.get_string_from_utf8())
 	print(received)
+	if received == null:
+		set_process(false)
+		print("unable to join server")
+		ui.back_to_title()
+		return
+		
 	global.my_info["id"] = str(received["your_id"])
 	player.collision_layer = int(global.my_info["id"])
 	local_player_registry[player.name] = {
@@ -41,7 +57,8 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 			"y": 0.0
 		},
 		"username": global.my_info["username"],
-		"id": global.my_info["id"]
+		"id": global.my_info["id"],
+		"state": received["your_state"]
 	}
 	print("received player id")
 	var error := socket.connect_to_url("ws://"+global.url+"/ws")
@@ -84,15 +101,19 @@ func _process(delta: float) -> void:
 				var received_dict = JSON.parse_string(packet.get_string_from_utf8())
 				for received_id in received_dict:
 					var received_player: Dictionary = received_dict[received_id]
-					if received_player["id"] != global.my_info["id"]:
-						var local_player = other_players.get_node_or_null(str(received_player["id"]))
+					if received_id != global.my_info["id"]:
+						var local_player: CharacterBody2D
+						if received_id == "0":
+							local_player = tungtung
+						else:
+							local_player = other_players.get_node_or_null(str(received_id))
 						if local_player:
 							#player already exists locally
 							local_player_registry[received_id]["position"] = {
 								"x": received_player["position"]["x"],
 								"y": received_player["position"]["y"]
 							}
-						elif received_id != "0":
+						else:
 							#create new player
 							print("creating new player: ", received_player["id"])
 							var new_player = other_player.instantiate()
@@ -111,6 +132,11 @@ func _process(delta: float) -> void:
 								"username": received_player["username"],
 								"id": received_player["id"]
 							}
+					elif received_player["state"] != local_player_registry[global.my_info["id"]]:
+						#if a different state is received
+						var new_state = received_player["state"]
+						print(new_state)
+						
 				
 			#sending
 			socket.send_text(JSON.stringify({
@@ -127,6 +153,7 @@ func _process(delta: float) -> void:
 			var reason := socket.get_close_reason()
 			print("WebSocket closed with code: %d, reason: %s" % [code, reason])
 			set_process(false)
+			ui.back_to_title()
 			
 		t = 0.0
 	

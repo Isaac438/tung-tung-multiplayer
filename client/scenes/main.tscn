@@ -26,7 +26,16 @@ sources/2 = SubResource("TileSetAtlasSource_sugp2")
 [node name="ui" type="CanvasLayer" parent="." unique_id=716420734]
 script = ExtResource("1_tbgi4")
 
-[node name="Background" type="TextureRect" parent="ui" unique_id=913560553]
+[node name="title" type="Control" parent="ui" unique_id=162058738]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="ui/title" unique_id=913560553]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -36,30 +45,40 @@ size_flags_horizontal = 19
 size_flags_vertical = 19
 texture = ExtResource("2_0wfyh")
 
-[node name="CenterContainer" type="CenterContainer" parent="ui" unique_id=1938650725]
+[node name="CenterContainer" type="CenterContainer" parent="ui/title" unique_id=1938650725]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -34.5
-offset_top = -21.5
+offset_top = -33.0
 offset_right = 34.5
-offset_bottom = 21.5
+offset_bottom = 33.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ui/CenterContainer" unique_id=124081340]
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/title/CenterContainer" unique_id=124081340]
 layout_mode = 2
 
-[node name="URLInput" type="LineEdit" parent="ui/CenterContainer/VBoxContainer" unique_id=1122365106]
+[node name="URLInput" type="LineEdit" parent="ui/title/CenterContainer/VBoxContainer" unique_id=1122365106]
 layout_mode = 2
 theme = SubResource("Theme_tbgi4")
 placeholder_text = "url"
 
-[node name="Join" type="Button" parent="ui/CenterContainer/VBoxContainer" unique_id=506527151]
+[node name="Join" type="Button" parent="ui/title/CenterContainer/VBoxContainer" unique_id=506527151]
 layout_mode = 2
 text = "join"
+
+[node name="lobby" type="Control" parent="ui" unique_id=685608665]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
 tile_set = SubResource("TileSet_g2els")
@@ -79,5 +98,5 @@ other_player = ExtResource("6_o6xl0")
 
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
 
-[connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
-[connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]
+[connection signal="text_changed" from="ui/title/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
+[connection signal="pressed" from="ui/title/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

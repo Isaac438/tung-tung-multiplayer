@@ -2,12 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://dnesgwtymyp7e" path="res://assets/tungtung.png" id="1_ms3xx"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1rda6"]
-
 [node name="Tung" type="CharacterBody2D" unique_id=81683524]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2022948395]
-shape = SubResource("RectangleShape2D_1rda6")
+scale = Vector2(10, 10)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1386874258]
 texture = ExtResource("1_ms3xx")

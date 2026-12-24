@@ -7,8 +7,14 @@ import math
 import time
 
 TUNG_SPEED = 100
+TUNG_VISION_DIST = 500
+TUNG_COLLISION_DIST = 20
 peint = print
 prnt = print
+PLAYER_HOMESCREEN_STATE = 0
+PLAYER_LOBBY_STATE = 1
+PLAYER_INGAME_STATE = 2
+PLAYER_SPECTATE_STATE = 3
 
 app = Flask(__name__)
 sock = Sock(app)
@@ -21,7 +27,8 @@ player_registry = {
             "y": 0.0
         },
         "id": "0",
-        "username": "tung"
+        "username": "tung",
+        "state": PLAYER_INGAME_STATE
     }
 }
 registry_lock = threading.Lock()
@@ -47,9 +54,11 @@ def join():
                 "y": 0.0
             },
             "id": id,
-            "username": name
+            "username": name,
+            "state": PLAYER_INGAME_STATE
         }
-    return {"your_id": id}
+    return {"your_id": id,
+            "your_state": PLAYER_INGAME_STATE}
 
 @sock.route("/ws")
 def talk_to(ws):
@@ -99,8 +108,14 @@ def tung_update():
                     continue
                 #print(player)
                 distance = math.dist((player["position"]["x"], player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
-                # if distance > MAP_SIZE:
-                #     continue
+                if distance > TUNG_VISION_DIST:
+                    continue
+                elif distance < TUNG_COLLISION_DIST and player["state"] == PLAYER_INGAME_STATE:
+                    player["state"] = PLAYER_SPECTATE_STATE
+                    player["position"] = {
+                        "x": 100000,
+                        "y": 100000
+                    }
 
                 if closest_player == {}: #if no closest player has been decided
                     closest_player = player
@@ -121,7 +136,6 @@ def tung_update():
                 target["id"] = closest_player["id"]
 
             #moving tung to target
-            #print("target: ", target["x"], " position: ", player_registry["0"]["position"]["x"], " name: ", player_registry["0"]["username"])
             tung_pos = player_registry["0"]["position"]
 
             dx = target["x"] - tung_pos["x"]
