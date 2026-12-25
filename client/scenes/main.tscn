@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://fsy6x54qgvik" path="res://assets/New Piskel(3).png" id="1_sugp2"]
 [ext_resource type="Script" uid="uid://d2v22h6sotnji" path="res://scripts/ui.gd" id="1_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://xj4tlh47wsch" path="res://assets/map.png" id="2_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://ht2vmugmmmwh" path="res://scenes/player_lobby_icon.tscn" id="3_tipki"]
 [ext_resource type="Script" uid="uid://diuswypjtflj0" path="res://scripts/network_manager.gd" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://cj61onyct6bvj" path="res://scenes/other_player.tscn" id="6_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://bs6r2ifpvx7tw" path="res://scenes/tung.tscn" id="7_tipki"]
@@ -26,16 +27,7 @@ sources/2 = SubResource("TileSetAtlasSource_sugp2")
 [node name="ui" type="CanvasLayer" parent="." unique_id=716420734]
 script = ExtResource("1_tbgi4")
 
-[node name="title" type="Control" parent="ui" unique_id=162058738]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Background" type="TextureRect" parent="ui/title" unique_id=913560553]
-layout_mode = 1
+[node name="lobbyBackground" type="TextureRect" parent="ui" unique_id=1983226671 groups=["lobby"]]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -45,8 +37,75 @@ size_flags_horizontal = 19
 size_flags_vertical = 19
 texture = ExtResource("2_0wfyh")
 
-[node name="CenterContainer" type="CenterContainer" parent="ui/title" unique_id=1938650725]
-layout_mode = 1
+[node name="ColorRect" parent="ui" unique_id=152061043 instance=ExtResource("3_tipki")]
+
+[node name="ColorRect2" parent="ui" unique_id=484593710 instance=ExtResource("3_tipki")]
+anchor_left = 0.25
+anchor_right = 0.5
+anchor_bottom = 0.503
+offset_bottom = 0.055999756
+
+[node name="ColorRect3" parent="ui" unique_id=954554844 instance=ExtResource("3_tipki")]
+anchor_left = 0.5
+anchor_right = 0.75000006
+anchor_bottom = 0.497
+offset_right = -6.1035156e-05
+offset_bottom = 1.9440002
+
+[node name="ColorRect4" parent="ui" unique_id=79729434 instance=ExtResource("3_tipki")]
+anchor_left = 0.75000006
+anchor_right = 1.0
+anchor_bottom = 0.503
+offset_left = -6.1035156e-05
+offset_bottom = -1.9440002
+
+[node name="ColorRect5" parent="ui" unique_id=1721510290 instance=ExtResource("3_tipki")]
+anchor_top = 0.503
+anchor_bottom = 1.0
+offset_top = -1.9440002
+
+[node name="ColorRect6" parent="ui" unique_id=1647423088 instance=ExtResource("3_tipki")]
+anchor_left = 0.25
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+
+[node name="ColorRect7" parent="ui" unique_id=375214595 instance=ExtResource("3_tipki")]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.75
+anchor_bottom = 1.0
+
+[node name="ColorRect8" parent="ui" unique_id=1650154222 instance=ExtResource("3_tipki")]
+anchor_left = 0.75
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Label" type="Label" parent="ui" unique_id=1972477383 groups=["lobby"]]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -23.5
+offset_right = 23.5
+offset_bottom = 23.0
+grow_horizontal = 2
+text = "Lobby"
+metadata/_edit_use_anchors_ = true
+
+[node name="titleBackground" type="TextureRect" parent="ui" unique_id=913560553 groups=["title"]]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 19
+size_flags_vertical = 19
+texture = ExtResource("2_0wfyh")
+
+[node name="CenterContainer" type="CenterContainer" parent="ui" unique_id=1938650725 groups=["title"]]
+visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -59,35 +118,29 @@ offset_bottom = 33.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ui/title/CenterContainer" unique_id=124081340]
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/CenterContainer" unique_id=124081340 groups=["title"]]
 layout_mode = 2
 
-[node name="URLInput" type="LineEdit" parent="ui/title/CenterContainer/VBoxContainer" unique_id=1122365106]
+[node name="URLInput" type="LineEdit" parent="ui/CenterContainer/VBoxContainer" unique_id=1122365106 groups=["title"]]
 layout_mode = 2
 theme = SubResource("Theme_tbgi4")
 placeholder_text = "url"
 
-[node name="Join" type="Button" parent="ui/title/CenterContainer/VBoxContainer" unique_id=506527151]
+[node name="Join" type="Button" parent="ui/CenterContainer/VBoxContainer" unique_id=506527151 groups=["title"]]
 layout_mode = 2
 text = "join"
 
-[node name="lobby" type="Control" parent="ui" unique_id=685608665]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
+visible = false
 tile_set = SubResource("TileSet_g2els")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1799721738]
+visible = false
 scale = Vector2(12.5, 12.5)
 texture = ExtResource("2_0wfyh")
 
 [node name="Player" parent="." unique_id=651468521 instance=ExtResource("1_o5qli")]
+visible = false
 position = Vector2(555, 308)
 
 [node name="NetworkManager" type="HTTPRequest" parent="." unique_id=1679748684]
@@ -95,8 +148,10 @@ script = ExtResource("4_jyhfs")
 other_player = ExtResource("6_o6xl0")
 
 [node name="other_players" type="Node2D" parent="." unique_id=974249247]
+visible = false
 
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
+visible = false
 
-[connection signal="text_changed" from="ui/title/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
-[connection signal="pressed" from="ui/title/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]
+[connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
+[connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

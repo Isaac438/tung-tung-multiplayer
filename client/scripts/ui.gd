@@ -1,10 +1,9 @@
 extends CanvasLayer
 
 @onready var player := $/root/World/Player
-@onready var url_input := $/root/World/ui/title/CenterContainer/VBoxContainer/URLInput
+@onready var url_input := $/root/World/ui/CenterContainer/VBoxContainer/URLInput
 @onready var network_manager := $/root/World/NetworkManager
-@onready var title_screen: Node = $/root/World/ui/title
-@onready var lobby_screen: Control = $/root/World/ui/lobby
+@onready var other_players: Node2D = $/root/World/other_players
 
 var url_text := ""
 
@@ -20,17 +19,43 @@ func _on_url_text_changed(new_text: String):
 
 func _on_join_button_pressed(url=url_text) -> void:
 	global.url = url
-	player.set_process(true)
+	player.set_physics_process(true)
 	network_manager.start()
-	title_screen.visible = false
-	lobby_screen.visible = false
+	player.visible = true
+	global.ui_state = global.UI_INGAME_STATE
+	for child in get_children():
+		if child.is_in_group("title") or child.is_in_group("lobby"):
+			child.visible = false
 	
 func back_to_title() -> void:
-	player.set_process(false)
+	player.set_physics_process(false)
 	player.global_position = Vector2(0.0,0.0)
-	title_screen.visible = true
+	global.ui_state = global.UI_HOMESCREEN_STATE
+	for child in get_children():
+		if child.is_in_group("title"):
+			child.visible = true
+		elif child.is_in_group("lobby"):
+			child.visible = false
 	
 func lose() -> void:
-	player.set_process(false)
+	player.set_physics_process(false)
 	player.global_position = Vector2(0.0,0.0)
-	lobby_screen.visible = true
+	global.ui_state = global.UI_LOBBY_STATE
+	for child in get_children():
+		if child.is_in_group("lobby"):
+			child.visible = true
+		elif child.is_in_group("title"):
+			child.visible = false
+			
+func start_spectate() -> void:
+	player.set_physics_process(false)
+	player.global_position = Vector2(0.0,0.0)
+	player.visible = false
+	global.ui_state = global.UI_SPECTATE_STATE
+	for child in get_children():
+		if child.is_in_group("title") or child.is_in_group("lobby"):
+			child.visible = false
+			
+	player.get_node("Camera2D").enabled = false
+	for other_player in other_players.get_children():
+		other_player.get_node("Camera2D").enabled = true

@@ -13,3 +13,6 @@ texture = ExtResource("1_txkwr")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1500443565]
 position = Vector2(0, 0.25)
 shape = SubResource("RectangleShape2D_8tegq")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1299510584]
+enabled = false

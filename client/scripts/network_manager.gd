@@ -7,6 +7,10 @@ extends HTTPRequest
 @onready var ui: CanvasLayer = $/root/World/ui
 
 const SMOOTHING := 35
+const PLAYER_HOMESCREEN_STATE = 0
+const PLAYER_LOBBY_STATE = 1
+const PLAYER_INGAME_STATE = 2
+const PLAYER_SPECTATE_STATE = 3
 
 var local_player_registry = {
 	"0": {
@@ -15,7 +19,8 @@ var local_player_registry = {
 			"y": 0.0
 		},
 		"id": "0",
-		"username": "tungtung"
+		"username": "tungtung",
+		"state": PLAYER_INGAME_STATE
 	}
 }
 var socket := WebSocketPeer.new()
@@ -51,7 +56,7 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		
 	global.my_info["id"] = str(received["your_id"])
 	player.collision_layer = int(global.my_info["id"])
-	local_player_registry[player.name] = {
+	local_player_registry[global.my_info["id"]] = {
 		"position": {
 			"x": 0.0,
 			"y": 0.0
@@ -80,6 +85,9 @@ func _process(delta: float) -> void:
 			local_player = other_players.get_node_or_null(str(local_player_id))
 		if !local_player:
 			continue
+		
+		if local_player_registry[local_player_id]["state"] == PLAYER_LOBBY_STATE or local_player_registry[local_player_id]["state"] == PLAYER_SPECTATE_STATE:
+			local_player.visible = false
 		var from: Vector2 = local_player.global_position
 		var to: Dictionary = local_player_registry[local_player_id]["position"]
 		local_player.global_position = Vector2(
@@ -101,7 +109,9 @@ func _process(delta: float) -> void:
 				var received_dict = JSON.parse_string(packet.get_string_from_utf8())
 				for received_id in received_dict:
 					var received_player: Dictionary = received_dict[received_id]
-					if received_id != global.my_info["id"]:
+					if received_id == global.my_info["id"]:
+						local_player_registry[received_id]["state"] = received_player["state"]
+					else:
 						var local_player: CharacterBody2D
 						if received_id == "0":
 							local_player = tungtung
@@ -113,6 +123,7 @@ func _process(delta: float) -> void:
 								"x": received_player["position"]["x"],
 								"y": received_player["position"]["y"]
 							}
+							local_player_registry[received_id]["state"] = received_player["state"]
 						else:
 							#create new player
 							print("creating new player: ", received_player["id"])
@@ -130,13 +141,10 @@ func _process(delta: float) -> void:
 									"y": received_player["position"]["y"]
 								},
 								"username": received_player["username"],
-								"id": received_player["id"]
+								"id": received_player["id"],
+								"state": received_player["state"]
 							}
-					elif received_player["state"] != local_player_registry[global.my_info["id"]]:
-						#if a different state is received
-						var new_state = received_player["state"]
-						print(new_state)
-						
+												
 				
 			#sending
 			socket.send_text(JSON.stringify({
@@ -155,6 +163,25 @@ func _process(delta: float) -> void:
 			set_process(false)
 			ui.back_to_title()
 			
+			
+
+
+		var player_state = local_player_registry[global.my_info["id"]]["state"]
+		if player_state != global.ui_state:
+			if player_state == PLAYER_INGAME_STATE:
+				pass
+			elif player_state == PLAYER_LOBBY_STATE:
+				ui.lose()
+				print("activating lose sequence")
+			elif player_state == PLAYER_HOMESCREEN_STATE:
+				print("going to home screen")
+				ui.back_to_title()
+			elif player_state == PLAYER_SPECTATE_STATE:
+				ui.start_spectate()
+				print("starting spectate")
+			else:
+				ui.back_to_title()
+				print("unrecognized player state received")
 		t = 0.0
 	
 func _exit_tree() -> void:
