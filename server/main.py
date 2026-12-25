@@ -9,7 +9,7 @@ import time
 TUNG_SPEED = 100
 TUNG_VISION_DIST = 500
 TUNG_BLIND_DIST = 1000
-TUNG_COLLISION_DIST = 20
+TUNG_COLLISION_DIST = 100
 peint = print
 prnt = print
 false = False
@@ -18,6 +18,7 @@ PLAYER_HOMESCREEN_STATE = 0
 PLAYER_LOBBY_STATE = 1
 PLAYER_INGAME_STATE = 2
 PLAYER_SPECTATE_STATE = 3
+closest_player: str = "-1"
 
 app = Flask(__name__)
 sock = Sock(app)
@@ -98,6 +99,7 @@ def leave():
     }
 
 def tung_update():
+    global closest_player
     try:
         print("tung thread started", flush=True)
     except Exception as e:
@@ -109,14 +111,15 @@ def tung_update():
     }
 
     last_loop = time.perf_counter()
+    
     while True:
         now = time.perf_counter()
         delta = now - last_loop
         last_loop = now
-
-        closest_player = {}
         with registry_lock:
+            
             for player in player_registry.values():
+                
                 if player["id"] == "0" or player["state"] != PLAYER_INGAME_STATE: #if is triple t or not in game
                     continue
                 #print(player)
@@ -142,25 +145,26 @@ def tung_update():
                         "y": 100000
                     }
 
-                if closest_player == {}: #if no closest player has been decided
-                    closest_player = player
+                if closest_player == "-1": #if no closest player has been decided
+                    closest_player = player["id"]
                 else:
-                    closest_distance = math.dist((closest_player["position"]["x"], closest_player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
+                    closest_distance = math.dist((player_registry[closest_player]["position"]["x"], player_registry[closest_player]["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
                     if closest_distance >= distance:
-                        closest_player = player
+                        closest_player = player["id"]
                     if closest_distance > TUNG_BLIND_DIST:
-                        closest_player = {}
+                        closest_player = "-1"
                         target = {
                             "x": randrange(-100.0, 100.0),
                             "y": randrange(-100.0, 100.0),
                         }
 
-            if closest_player != {}:
+            if closest_player != "-1":
                 #print(closest_player)
-                if target["x"] != closest_player["position"]["x"] or target["y"] != closest_player["position"]["y"]:
-                    peint("target moved to: ", closest_player["position"])
+                if target["x"] != player_registry[closest_player]["position"]["x"] or target["y"] != player_registry[closest_player]["position"]["y"]:
+                    peint("target moved to: ", player_registry[closest_player]["position"])
 
-                target = closest_player["position"]
+                target = player_registry[closest_player]["position"]
+            
 
             #moving tung to target
             tung_pos = player_registry["0"]["position"]

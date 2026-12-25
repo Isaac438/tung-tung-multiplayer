@@ -94,7 +94,6 @@ text = "Lobby"
 metadata/_edit_use_anchors_ = true
 
 [node name="titleBackground" type="TextureRect" parent="ui" unique_id=913560553 groups=["title"]]
-visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -105,7 +104,6 @@ size_flags_vertical = 19
 texture = ExtResource("2_0wfyh")
 
 [node name="CenterContainer" type="CenterContainer" parent="ui" unique_id=1938650725 groups=["title"]]
-visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -130,17 +128,19 @@ placeholder_text = "url"
 layout_mode = 2
 text = "join"
 
+[node name="SpectatingLabel" type="Label" parent="ui" unique_id=1176872814 groups=["spectator"]]
+offset_right = 40.0
+offset_bottom = 23.0
+text = "Spectating: "
+
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
-visible = false
 tile_set = SubResource("TileSet_g2els")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1799721738]
-visible = false
 scale = Vector2(12.5, 12.5)
 texture = ExtResource("2_0wfyh")
 
 [node name="Player" parent="." unique_id=651468521 instance=ExtResource("1_o5qli")]
-visible = false
 position = Vector2(555, 308)
 
 [node name="NetworkManager" type="HTTPRequest" parent="." unique_id=1679748684]
@@ -148,10 +148,8 @@ script = ExtResource("4_jyhfs")
 other_player = ExtResource("6_o6xl0")
 
 [node name="other_players" type="Node2D" parent="." unique_id=974249247]
-visible = false
 
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
-visible = false
 
 [connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
 [connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]
