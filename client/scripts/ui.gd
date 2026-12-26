@@ -1,7 +1,7 @@
 extends CanvasLayer
 
 @onready var player := $/root/World/Player
-@onready var url_input := $/root/World/ui/CenterContainer/VBoxContainer/URLInput
+@onready var url_input := $/root/World/ui/VBoxContainer/URLInput
 @onready var network_manager := $/root/World/NetworkManager
 @onready var other_players: Node2D = $/root/World/other_players
 @onready var spectating_label := $SpectatingLabel
@@ -12,7 +12,7 @@ var url_text := ""
 func _ready() -> void:
 	player.set_physics_process(false)
 	for child in get_children():
-		if child.is_in_group("lobby") or child.is_in_group("spectator"):
+		if !child.is_in_group("title"):
 			child.visible = false
 	
 func _input(event: InputEvent) -> void:
@@ -28,10 +28,12 @@ func _on_join_button_pressed(url=url_text) -> void:
 	player.set_physics_process(true)
 	network_manager.start()
 	player.visible = true
-	global.ui_state = global.UI_INGAME_STATE
+	global.ui_state = global.UI_LOBBY_STATE
 	for child in get_children():
-		if child.is_in_group("title") or child.is_in_group("lobby") or child.is_in_group("spectator"):
+		if !child.is_in_group("lobby"):
 			child.visible = false
+		else:
+			child.visible = true
 	
 func back_to_title() -> void:
 	player.get_node("Camera2D").enabled = true
@@ -41,7 +43,7 @@ func back_to_title() -> void:
 	for child in get_children():
 		if child.is_in_group("title"):
 			child.visible = true
-		elif child.is_in_group("lobby") or child.is_in_group("spectator"):
+		else:
 			child.visible = false
 	
 func lose() -> void:
@@ -52,7 +54,7 @@ func lose() -> void:
 	for child in get_children():
 		if child.is_in_group("lobby"):
 			child.visible = true
-		elif child.is_in_group("title") or child.is_in_group("spectator"):
+		else:
 			child.visible = false
 			
 func start_spectate() -> void:
@@ -61,18 +63,24 @@ func start_spectate() -> void:
 	player.visible = false
 	global.ui_state = global.UI_SPECTATE_STATE
 	for child in get_children():
-		if child.is_in_group("title") or child.is_in_group("lobby"):
-			child.visible = false
-		elif child.is_in_group("spectator"):
+		if child.is_in_group("spectator"):
 			child.visible = true
+		else:
+			child.visible = false
 			
 	
 	player.get_node("Camera2D").enabled = false
 	for other_player in other_players.get_children():
-		other_player.get_node("Camera2D").enabled = true
-		spectating_label.text = "Spectating: " + other_player.name
-		spectating = other_player.name
-		break
+		if other_player.get_meta("state") == global.UI_INGAME_STATE:
+			other_player.get_node("Camera2D").enabled = true
+			spectating_label.text = "Spectating: " + other_player.name
+			spectating = other_player.name
+			break
+		
+func set_spectating(other_player_id: String) -> void:
+	spectating = other_player_id
+	other_players.get_node(spectating).get_node("Camera2D").enabled = false
+	other_players.get_node(other_player_id).get_node("Camera2D").enabled = true
 		
 func enter_game() -> void:
 	player.set_physics_process(true)
@@ -82,10 +90,16 @@ func enter_game() -> void:
 	global.ui_state = global.UI_INGAME_STATE
 	for other_player in other_players.get_children():
 		other_player.get_node("Camera2D").enabled = false
+		other_player.visible = true
 		
 	for child in self.get_children():
-		child.visible = false
-
+		if child.is_in_group("game") and child.is_in_group("touchscreen") and global.touchscreen:
+			child.visible = true
+		elif child.is_in_group("game") and !child.is_in_group("touchscreen"):
+			child.visible = true
+		else:
+			child.visible = false
+			
 
 func _on_username_input_text_changed(new_text: String) -> void:
 	global.my_info["username"] = new_text

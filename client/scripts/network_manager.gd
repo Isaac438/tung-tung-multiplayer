@@ -6,7 +6,7 @@ extends HTTPRequest
 @onready var tungtung: CharacterBody2D = $/root/World/Tung
 @onready var ui: CanvasLayer = $/root/World/ui
 
-const SMOOTHING := 35
+const SMOOTHING := 15
 const PLAYER_HOMESCREEN_STATE = 0
 const PLAYER_LOBBY_STATE = 1
 const PLAYER_INGAME_STATE = 2
@@ -174,7 +174,27 @@ func _process(delta: float) -> void:
 			ui.back_to_title()
 			
 			
-
+		#region update lobby screen and player states
+		for local_player in local_player_registry.values():
+			if local_player["id"] == "0":
+				continue
+				
+			if local_player["id"] != global.my_info["id"]:
+				var other_player_node: CharacterBody2D = other_players.get_node(local_player["id"])
+				other_player_node.set_meta("state", local_player["state"])
+		
+			if local_player_registry[global.my_info["id"]]["state"] == PLAYER_SPECTATE_STATE:
+				for other_player_node in other_players.get_children():
+					if other_player_node.get_meta("state") == PLAYER_INGAME_STATE:
+						ui.set_spectating(other_player_node.name)
+						break
+		
+			if int(local_player["id"]) > 8:
+				continue
+			
+			var icon: ColorRect = ui.get_node("ColorRect"+local_player["id"])
+			icon.get_node("username").text = local_player["id"]+": "+local_player["username"]
+		#endregion
 
 		var player_state = local_player_registry[global.my_info["id"]]["state"]
 		if player_state != global.ui_state:

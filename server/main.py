@@ -20,7 +20,6 @@ PLAYER_HOMESCREEN_STATE = 0
 PLAYER_LOBBY_STATE = 1
 PLAYER_INGAME_STATE = 2
 PLAYER_SPECTATE_STATE = 3
-closest_player: str = "-1"
 
 app = Flask(__name__)
 sock = Sock(app)
@@ -117,109 +116,101 @@ def leave():
     }
 
 def tung_update():
-    global closest_player
-    try:
-        print("tung thread started", flush=True)
-    except Exception as e:
-        print(e)
-    target: dict = {
-        "x": 0.0,
-        "y": 200.0,
-        "id": "0"
-    }
+    target = None
+    target_player_id = None
 
     last_loop = time.perf_counter()
-    
+
     while True:
         now = time.perf_counter()
         delta = now - last_loop
         last_loop = now
 
-        should_unlock=true
-        if registry_lock.acquire(blocking=False):
+        with registry_lock:
+            tung_pos = player_registry["0"]["position"]
+
+            valid_targets = []
+
+            # Find valid players and handle collisions
             for player in player_registry.values():
                 if player["requests start"]:
                     print("Player ", player["id"], " requessted to start")
                     player["requests start"] = false
                     start()
-                    registry_lock.release()
-                    should_unlock=false
                     break
-                if player["id"] == "0" or player["state"] != PLAYER_INGAME_STATE: #if is triple t or not in game
+                if player["id"] == "0":
                     continue
-                #print(player)
-                distance = math.dist((player["position"]["x"], player["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
-                if distance > TUNG_VISION_DIST:
-                    continue
-                elif distance < TUNG_COLLISION_DIST and player["state"] == PLAYER_INGAME_STATE:
-                    #decide if the player should spectate or go to lobby
-                    should_spectate = False
-                    for search_player in player_registry.values():
-                        if search_player["id"] != "0" and search_player["id"] != player["id"]:
-                            if search_player["state"] == PLAYER_INGAME_STATE:
-                                should_spectate = true
-                                break
 
-                    if should_spectate:
-                        print("setting player", player["id"], "to spectator")
+                if player["state"] != PLAYER_INGAME_STATE:
+                    continue
+
+                distance = math.dist(
+                    (player["position"]["x"], player["position"]["y"]),
+					(tung_pos["x"], tung_pos["y"])
+				)
+
+				# Collision
+                if distance < TUNG_COLLISION_DIST:
+                    other_players_alive = any(
+						p["id"] != "0"
+						and p["id"] != player["id"]
+						and p["state"] == PLAYER_INGAME_STATE
+						for p in player_registry.values()
+					)
+
+                    if other_players_alive:
                         player["state"] = PLAYER_SPECTATE_STATE
                     else:
                         lose()
-                    player["position"] = {
-                        "x": 100000,
-                        "y": 100000
-                    }
-                    target = {
-                        "x": uniform(-100, 100),
-                        "y": uniform(-100, 100)
-                    }
-                    closest_player = "-1"
 
-                if closest_player == "-1": #if no closest player has been decided
-                    closest_player = player["id"]
-                else:
-                    closest_distance = math.dist((player_registry[closest_player]["position"]["x"], player_registry[closest_player]["position"]["y"]), (player_registry["0"]["position"]["x"], player_registry["0"]["position"]["y"]))
-                    if closest_distance >= distance:
-                        closest_player = player["id"]
-                    if closest_distance > TUNG_BLIND_DIST:
-                        closest_player = "-1"
-                        target = {
-                            "x": uniform(-1000, 1000),
-                            "y": uniform(-1000, 1000),
-                        }
+                    continue
 
-            if should_unlock:
-                registry_lock.release()
+				# Only consider players within vision
+                if distance <= TUNG_VISION_DIST:
+                    valid_targets.append((distance, player))
 
-        with registry_lock:
-            if closest_player != "-1":
-                #print(closest_player)
-                if target["x"] != player_registry[closest_player]["position"]["x"] or target["y"] != player_registry[closest_player]["position"]["y"]:
-                    peint("target moved to: ", player_registry[closest_player]["position"])
+			# Select closest valid player
+            if valid_targets:
+                _, closest = min(valid_targets, key=lambda p: p[0])
 
-                target = player_registry[closest_player]["position"]
-            
+                target_player_id = closest["id"]
+                target = {
+					"x": closest["position"]["x"],
+					"y": closest["position"]["y"]
+				}
 
-            #moving tung to target
-            tung_pos = player_registry["0"]["position"]
+            else:
+				# No valid players: abandon previous target
+                if target_player_id is not None:
+                    target_player_id = None
+                    target = None
 
+			# Wander when no player is available
+            if target is None:
+                target = {
+					"x": tung_pos["x"] + uniform(-500, 500),
+					"y": tung_pos["y"] + uniform(-500, 500)
+				}
+
+			# Move towards target
             dx = target["x"] - tung_pos["x"]
             dy = target["y"] - tung_pos["y"]
 
             distance = math.hypot(dx, dy)
 
-            if distance > TUNG_BLIND_DIST:
-                target["x"] = uniform(-100.0, 100.0)
-                target["y"] = uniform(-100.0, 100.0)
+            if distance < 10 and target_player_id is None:
+                target = {
+					"x": tung_pos["x"] + uniform(-500, 500),
+					"y": tung_pos["y"] + uniform(-500, 500)
+				}
+
             elif distance > 0:
                 step = min(TUNG_SPEED * delta, distance)
 
                 tung_pos["x"] += (dx / distance) * step
                 tung_pos["y"] += (dy / distance) * step
 
-
-
-
+        time.sleep(0.01)
 print("starting multithreading")
 # daemon=True ensures the thread stops when the main Flask server stops
 thread = threading.Thread(target=tung_update, daemon=True)

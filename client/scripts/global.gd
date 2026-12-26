@@ -5,6 +5,7 @@ const UI_LOBBY_STATE = 1
 const UI_INGAME_STATE = 2
 const UI_SPECTATE_STATE = 3
 var ui_state = UI_HOMESCREEN_STATE
+var touchscreen = false
 
 var my_info = {
 	"username": "",

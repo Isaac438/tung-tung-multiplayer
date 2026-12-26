@@ -18,7 +18,7 @@ anchor_bottom = 1.0
 layout_mode = 2
 texture = ExtResource("1_ed2nx")
 
-[node name="Label" type="Label" parent="." unique_id=1842507355 groups=["lobby"]]
+[node name="username" type="Label" parent="." unique_id=1842507355 groups=["lobby"]]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.2

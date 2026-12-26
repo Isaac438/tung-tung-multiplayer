@@ -1,3 +1,4 @@
-fix spectating wwith two players
+
 add showing usernames
 add lose animation
+NEED MORE ASSETS+ANIMATIONS

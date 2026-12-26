@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://d2v22h6sotnji" path="res://scripts/ui.gd" id="1_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://xj4tlh47wsch" path="res://assets/map.png" id="2_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://ht2vmugmmmwh" path="res://scenes/player_lobby_icon.tscn" id="3_tipki"]
+[ext_resource type="Script" uid="uid://s0quw0a3wedt" path="res://scripts/touchscreen_check.gd" id="4_85g3d"]
 [ext_resource type="Script" uid="uid://diuswypjtflj0" path="res://scripts/network_manager.gd" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://cj61onyct6bvj" path="res://scenes/other_player.tscn" id="6_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://bs6r2ifpvx7tw" path="res://scenes/tung.tscn" id="7_tipki"]
@@ -37,7 +38,7 @@ size_flags_horizontal = 19
 size_flags_vertical = 19
 texture = ExtResource("2_0wfyh")
 
-[node name="ColorRect" parent="ui" unique_id=152061043 instance=ExtResource("3_tipki")]
+[node name="ColorRect1" parent="ui" unique_id=152061043 instance=ExtResource("3_tipki")]
 
 [node name="ColorRect2" parent="ui" unique_id=484593710 instance=ExtResource("3_tipki")]
 anchor_left = 0.25
@@ -136,10 +137,28 @@ alignment = 1
 layout_mode = 2
 text = "join"
 
+[node name="CheckButton" type="CheckButton" parent="ui/VBoxContainer" unique_id=2034127634 groups=["title"]]
+layout_mode = 2
+text = "Touchscreen mode"
+script = ExtResource("4_85g3d")
+
 [node name="SpectatingLabel" type="Label" parent="ui" unique_id=1176872814 groups=["spectator"]]
 offset_right = 40.0
 offset_bottom = 23.0
 text = "Spectating: "
+
+[node name="VirtualJoystick" type="VirtualJoystick" parent="ui" unique_id=245437411 groups=["game", "touchscreen"]]
+anchors_preset = -1
+anchor_left = 0.2
+anchor_top = 0.7
+anchor_right = 0.25
+anchor_bottom = 0.75
+grow_vertical = 2
+joystick_mode = 2
+action_left = &"left"
+action_right = &"right"
+action_up = &"up"
+action_down = &"down"
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
 tile_set = SubResource("TileSet_g2els")
