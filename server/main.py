@@ -1,5 +1,6 @@
 from flask import Flask, request
 from flask_sock import Sock
+from flask_cors import CORS
 import threading
 from random import uniform
 import json
@@ -23,6 +24,11 @@ PLAYER_SPECTATE_STATE = 3
 
 app = Flask(__name__)
 sock = Sock(app)
+CORS(app, resources={
+	r"/*": {
+		"origins": "*"
+	}
+})
 
 players_joined = 0
 player_registry = {
@@ -215,6 +221,8 @@ print("starting multithreading")
 # daemon=True ensures the thread stops when the main Flask server stops
 thread = threading.Thread(target=tung_update, daemon=True)
 thread.start()
+if __name__ == "__main__":
+	app.run(host="0.0.0.0", port=5001)
 
 
 
