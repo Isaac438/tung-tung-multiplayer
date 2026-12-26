@@ -73,3 +73,19 @@ func start_spectate() -> void:
 		spectating_label.text = "Spectating: " + other_player.name
 		spectating = other_player.name
 		break
+		
+func enter_game() -> void:
+	player.set_physics_process(true)
+	player.get_node("Camera2D").enabled = true
+	player.visible = true
+	player.global_position = Vector2(randf_range(-100, 100), randf_range(-100, 100))
+	global.ui_state = global.UI_INGAME_STATE
+	for other_player in other_players.get_children():
+		other_player.get_node("Camera2D").enabled = false
+		
+	for child in self.get_children():
+		child.visible = false
+
+
+func _on_username_input_text_changed(new_text: String) -> void:
+	global.my_info["username"] = new_text

@@ -20,7 +20,8 @@ var local_player_registry = {
 		},
 		"id": "0",
 		"username": "tungtung",
-		"state": PLAYER_INGAME_STATE
+		"state": PLAYER_INGAME_STATE,
+		"requests start": false
 	}
 }
 var socket := WebSocketPeer.new()
@@ -63,7 +64,8 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		},
 		"username": global.my_info["username"],
 		"id": global.my_info["id"],
-		"state": received["your_state"]
+		"state": received["your_state"],
+		"requests start": false
 	}
 	print("received player id")
 	var error := socket.connect_to_url("ws://"+global.url+"/ws")
@@ -142,19 +144,27 @@ func _process(delta: float) -> void:
 								},
 								"username": received_player["username"],
 								"id": received_player["id"],
-								"state": received_player["state"]
+								"state": received_player["state"],
+								"requests start": false
 							}
 												
 				
 			#sending
+			var requesting_start = local_player_registry[global.my_info["id"]]["requests start"]
+
 			socket.send_text(JSON.stringify({
 				"position": {
 					"x": player.global_position.x,
 					"y": player.global_position.y
 				},
 				"username": global.my_info["username"],
-				"id": global.my_info["id"]
+				"id": global.my_info["id"],
+				"state": local_player_registry[global.my_info["id"]]["state"],
+				"requests start": requesting_start
 			}))
+
+			if requesting_start:
+				local_player_registry[global.my_info["id"]]["requests start"] = false
 			
 		elif state == WebSocketPeer.STATE_CLOSED:
 			var code := socket.get_close_code()
@@ -169,7 +179,8 @@ func _process(delta: float) -> void:
 		var player_state = local_player_registry[global.my_info["id"]]["state"]
 		if player_state != global.ui_state:
 			if player_state == PLAYER_INGAME_STATE:
-				pass
+				print("starting game")
+				ui.enter_game()
 			elif player_state == PLAYER_LOBBY_STATE:
 				ui.lose()
 				print("activating lose sequence")
@@ -186,3 +197,8 @@ func _process(delta: float) -> void:
 	
 func _exit_tree() -> void:
 	socket.close()
+
+
+func _on_start_game_button_pressed() -> void:
+	print("requesting start")
+	local_player_registry[global.my_info["id"]]["requests start"] = true

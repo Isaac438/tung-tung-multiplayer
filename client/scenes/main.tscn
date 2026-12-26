@@ -82,7 +82,14 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Label" type="Label" parent="ui" unique_id=1972477383 groups=["lobby"]]
+[node name="StartGameButton" type="Button" parent="ui" unique_id=700129611 groups=["lobby"]]
+offset_left = 541.5
+offset_top = 343.5
+offset_right = 610.5
+offset_bottom = 374.5
+text = "Start Game"
+
+[node name="lobbyLabel" type="Label" parent="ui" unique_id=1972477383 groups=["lobby"]]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -103,28 +110,29 @@ size_flags_horizontal = 19
 size_flags_vertical = 19
 texture = ExtResource("2_0wfyh")
 
-[node name="CenterContainer" type="CenterContainer" parent="ui" unique_id=1938650725 groups=["title"]]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -34.5
-offset_top = -33.0
-offset_right = 34.5
-offset_bottom = 33.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="VBoxContainer" type="VBoxContainer" parent="ui" unique_id=124081340 groups=["title"]]
+anchors_preset = -1
+anchor_left = 0.42600003
+anchor_top = 0.404
+anchor_right = 0.568
+anchor_bottom = 0.578
+size_flags_horizontal = 19
+size_flags_vertical = 19
+offset_transform_enabled = true
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ui/CenterContainer" unique_id=124081340 groups=["title"]]
-layout_mode = 2
-
-[node name="URLInput" type="LineEdit" parent="ui/CenterContainer/VBoxContainer" unique_id=1122365106 groups=["title"]]
+[node name="URLInput" type="LineEdit" parent="ui/VBoxContainer" unique_id=1122365106 groups=["title"]]
 layout_mode = 2
 theme = SubResource("Theme_tbgi4")
 placeholder_text = "url"
+alignment = 1
 
-[node name="Join" type="Button" parent="ui/CenterContainer/VBoxContainer" unique_id=506527151 groups=["title"]]
+[node name="UsernameInput" type="LineEdit" parent="ui/VBoxContainer" unique_id=1918399251 groups=["title"]]
+layout_mode = 2
+theme = SubResource("Theme_tbgi4")
+placeholder_text = "username"
+alignment = 1
+
+[node name="Join" type="Button" parent="ui/VBoxContainer" unique_id=506527151 groups=["title"]]
 layout_mode = 2
 text = "join"
 
@@ -151,5 +159,7 @@ other_player = ExtResource("6_o6xl0")
 
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
 
-[connection signal="text_changed" from="ui/CenterContainer/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
-[connection signal="pressed" from="ui/CenterContainer/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]
+[connection signal="pressed" from="ui/StartGameButton" to="NetworkManager" method="_on_start_game_button_pressed"]
+[connection signal="text_changed" from="ui/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
+[connection signal="text_changed" from="ui/VBoxContainer/UsernameInput" to="ui" method="_on_username_input_text_changed"]
+[connection signal="pressed" from="ui/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

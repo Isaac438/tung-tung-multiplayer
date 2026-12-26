@@ -1,7 +1,7 @@
 from flask import Flask, request
 from flask_sock import Sock
 import threading
-from random import randrange
+from random import uniform
 import json
 import math
 import time
@@ -10,6 +10,8 @@ TUNG_SPEED = 100
 TUNG_VISION_DIST = 500
 TUNG_BLIND_DIST = 1000
 TUNG_COLLISION_DIST = 100
+TUNG_SPAWN_X = 0
+TUNG_SPAWN_Y = -500
 peint = print
 prnt = print
 false = False
@@ -32,20 +34,36 @@ player_registry = {
         },
         "id": "0",
         "username": "tung",
-        "state": PLAYER_INGAME_STATE
+        "state": PLAYER_INGAME_STATE,
+        "requests start": false
     }
 }
 registry_lock = threading.Lock()
 
 def lose():
     global player_registry
-    player_registry["0"]["position"] = {
-        "x": 0.0,
-        "y": 100.0
-    }
     for player in player_registry.values():
         if player["id"] != "0":
+            print("sending player", player["id"], "to lobby")
             player["state"] = PLAYER_LOBBY_STATE
+
+def start():
+    print("activating start sequence")
+    global player_registry
+
+    for player in player_registry.values():
+        if player["id"] != "0":
+            player["state"] = PLAYER_INGAME_STATE
+            player["position"] = {
+                "x": uniform(-100, 100),
+                "y": uniform(-100, 100)
+            }
+            player["requests start"] = False
+        else:
+            player["position"] = {
+                "x": TUNG_SPAWN_X,
+                "y": TUNG_SPAWN_Y
+            }
 
 def gen_id():
     global players_joined
@@ -69,10 +87,11 @@ def join():
             },
             "id": id,
             "username": name,
-            "state": PLAYER_INGAME_STATE
+            "state": PLAYER_LOBBY_STATE,
+            "requests start": false
         }
     return {"your_id": id,
-            "your_state": PLAYER_INGAME_STATE} #change this tto lobby state when thats added
+            "your_state": PLAYER_LOBBY_STATE}
 
 @sock.route("/ws")
 def talk_to(ws):
@@ -80,12 +99,11 @@ def talk_to(ws):
         data = json.loads(ws.receive())
         id = data.get("id")
         with registry_lock:
-            player = player_registry[id]
-            position = player["position"]
-            remote_player_position = data.get("position")
-        
-            position["x"] = remote_player_position["x"]
-            position["y"] = remote_player_position["y"]
+            local_player = player_registry[id]
+            remote_player_position = data["position"]
+            local_player["requests start"] = data["requests start"]
+            local_player["position"]["x"] = remote_player_position["x"]
+            local_player["position"]["y"] = remote_player_position["y"]
         ws.send(json.dumps(player_registry))
 
 @app.post("/leave")
@@ -116,10 +134,17 @@ def tung_update():
         now = time.perf_counter()
         delta = now - last_loop
         last_loop = now
-        with registry_lock:
-            
+
+        should_unlock=true
+        if registry_lock.acquire(blocking=False):
             for player in player_registry.values():
-                
+                if player["requests start"]:
+                    print("Player ", player["id"], " requessted to start")
+                    player["requests start"] = false
+                    start()
+                    registry_lock.release()
+                    should_unlock=false
+                    break
                 if player["id"] == "0" or player["state"] != PLAYER_INGAME_STATE: #if is triple t or not in game
                     continue
                 #print(player)
@@ -144,6 +169,11 @@ def tung_update():
                         "x": 100000,
                         "y": 100000
                     }
+                    target = {
+                        "x": uniform(-100, 100),
+                        "y": uniform(-100, 100)
+                    }
+                    closest_player = "-1"
 
                 if closest_player == "-1": #if no closest player has been decided
                     closest_player = player["id"]
@@ -154,10 +184,14 @@ def tung_update():
                     if closest_distance > TUNG_BLIND_DIST:
                         closest_player = "-1"
                         target = {
-                            "x": randrange(-100.0, 100.0),
-                            "y": randrange(-100.0, 100.0),
+                            "x": uniform(-1000, 1000),
+                            "y": uniform(-1000, 1000),
                         }
 
+            if should_unlock:
+                registry_lock.release()
+
+        with registry_lock:
             if closest_player != "-1":
                 #print(closest_player)
                 if target["x"] != player_registry[closest_player]["position"]["x"] or target["y"] != player_registry[closest_player]["position"]["y"]:
@@ -175,8 +209,8 @@ def tung_update():
             distance = math.hypot(dx, dy)
 
             if distance > TUNG_BLIND_DIST:
-                target["x"] = randrange(-100.0, 100.0)
-                target["y"] = randrange(-100.0, 100.0)
+                target["x"] = uniform(-100.0, 100.0)
+                target["y"] = uniform(-100.0, 100.0)
             elif distance > 0:
                 step = min(TUNG_SPEED * delta, distance)
 
