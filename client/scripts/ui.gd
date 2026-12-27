@@ -17,7 +17,7 @@ func _ready() -> void:
 	
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("quickjoin"):
-		_on_join_button_pressed("127.0.0.1:5000")
+		_on_join_button_pressed("127.0.0.1:5001")
 
 func _on_url_text_changed(new_text: String):
 	url_text = new_text

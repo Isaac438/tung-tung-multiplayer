@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ht2vmugmmmwh"]
 
-[ext_resource type="Texture2D" uid="uid://b6q8ddu1c7i6u" path="res://assets/icon.svg" id="1_ed2nx"]
+[ext_resource type="Texture2D" uid="uid://dukroupijpm3d" path="res://assets/player.png" id="1_hsssl"]
 
 [node name="ColorRect" type="ColorRect" unique_id=152061043 groups=["lobby"]]
 anchors_preset = -1
@@ -15,8 +15,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="TextureRect" type="TextureRect" parent="CenterContainer" unique_id=1883781818 groups=["lobby"]]
+visible = false
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-texture = ExtResource("1_ed2nx")
+texture = ExtResource("1_hsssl")
+expand_mode = 1
 
 [node name="username" type="Label" parent="." unique_id=1842507355 groups=["lobby"]]
 layout_mode = 1

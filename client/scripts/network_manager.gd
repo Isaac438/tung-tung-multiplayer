@@ -194,6 +194,7 @@ func _process(delta: float) -> void:
 			
 			var icon: ColorRect = ui.get_node("ColorRect"+local_player["id"])
 			icon.get_node("username").text = local_player["id"]+": "+local_player["username"]
+			icon.get_node("CenterContainer/TextureRect").visible = true
 		#endregion
 
 		var player_state = local_player_registry[global.my_info["id"]]["state"]
