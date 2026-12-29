@@ -38,7 +38,10 @@ func start() -> void:
 	
 	var join_url = "http://" + global.url + "/join"
 	print("attempting to join: ", join_url)
-	request(join_url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
+	var error := request(join_url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
+	if error != null:
+		ui.back_to_title()
+		print("error is ", error)
 
 func join_completed(result, response_code, _headers, body: PackedByteArray) -> void:
 	if result != Result.RESULT_SUCCESS:
@@ -57,6 +60,7 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		
 	global.my_info["id"] = str(received["your_id"])
 	player.collision_layer = int(global.my_info["id"])
+	player.global_position = Vector2(received["your_pos"]["x"], received["your_pos"]["y"])
 	local_player_registry[global.my_info["id"]] = {
 		"position": {
 			"x": 0.0,

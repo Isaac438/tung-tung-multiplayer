@@ -13,6 +13,8 @@ TUNG_BLIND_DIST = 1000
 TUNG_COLLISION_DIST = 100
 TUNG_SPAWN_X = 0
 TUNG_SPAWN_Y = -500
+PLAYER_SPAWN_X = 0
+PLAYER_SPAWN_Y = 1500
 peint = print
 prnt = print
 false = False
@@ -34,8 +36,8 @@ players_joined = 0
 player_registry = {
     "0": {
         "position": {
-            "x": 0.0,
-            "y": 100.0
+            "x": TUNG_SPAWN_X,
+            "y": TUNG_SPAWN_Y
         },
         "id": "0",
         "username": "tung",
@@ -60,8 +62,8 @@ def start():
         if player["id"] != "0":
             player["state"] = PLAYER_INGAME_STATE
             player["position"] = {
-                "x": uniform(-100, 100),
-                "y": uniform(-100, 100)
+                "x": PLAYER_SPAWN_X + uniform(-100, 100),
+                "y": PLAYER_SPAWN_Y + uniform(-100, 100)
             }
             player["requests start"] = False
         else:
@@ -87,8 +89,8 @@ def join():
     with registry_lock:
         player_registry[id] = {
             "position": {
-                "x": 0.0,
-                "y": 0.0
+                "x": PLAYER_SPAWN_X + uniform(-100, 100),
+                "y": PLAYER_SPAWN_Y + uniform(-100, 100)
             },
             "id": id,
             "username": name,
@@ -96,6 +98,7 @@ def join():
             "requests start": false
         }
     return {"your_id": id,
+            "your_pos": player_registry[id]["position"],
             "your_state": PLAYER_LOBBY_STATE}
 
 @sock.route("/ws")
@@ -216,7 +219,7 @@ def tung_update():
                 tung_pos["x"] += (dx / distance) * step
                 tung_pos["y"] += (dy / distance) * step
 
-        time.sleep(0.01)
+        #time.sleep(0.01)
 print("starting multithreading")
 # daemon=True ensures the thread stops when the main Flask server stops
 thread = threading.Thread(target=tung_update, daemon=True)
