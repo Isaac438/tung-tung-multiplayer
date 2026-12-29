@@ -39,6 +39,8 @@ func start() -> void:
 	var join_url = "http://" + global.url + "/join"
 	print("attempting to join: ", join_url)
 	var error := request(join_url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
+	await request_completed
+	request_completed.disconnect(join_completed)
 	if error != null:
 		ui.back_to_title()
 		print("error is ", error)
@@ -184,8 +186,12 @@ func _process(delta: float) -> void:
 				continue
 				
 			if local_player["id"] != global.my_info["id"]:
-				var other_player_node: CharacterBody2D = other_players.get_node(local_player["id"])
-				other_player_node.set_meta("state", local_player["state"])
+				var other_player_node: CharacterBody2D = other_players.get_node_or_null(local_player["id"])
+				if other_player_node:
+					other_player_node.set_meta("state", local_player["state"])
+				else:
+					local_player_registry.erase(local_player["id"])
+					#other_player_node.queue_free()
 		
 			if local_player_registry[global.my_info["id"]]["state"] == PLAYER_SPECTATE_STATE:
 				for other_player_node in other_players.get_children():
@@ -223,6 +229,12 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	socket.close()
 
+func leave_current_game() -> void:
+	socket.close()
+	set_process(false)
+	var payload := JSON.stringify({"id": global.my_info["id"]})
+	request("http://"+global.url+"/leave", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload)
+	ui.back_to_title()
 
 func _on_start_game_button_pressed() -> void:
 	print("requesting start")

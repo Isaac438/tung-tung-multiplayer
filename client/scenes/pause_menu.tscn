@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bkdsbg2owwtpc"]
+
+[ext_resource type="Theme" uid="uid://b35pwyf6b6dsf" path="res://assets/global_theme.tres" id="1_n87rw"]
+[ext_resource type="Script" uid="uid://bsqpab224lxbx" path="res://scripts/leave_button.gd" id="2_myx47"]
+
+[node name="PauseMenu" type="ColorRect" unique_id=115081894]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3529412, 0.3529412, 0.3529412, 0.48235294)
+
+[node name="Button" type="Button" parent="." unique_id=1431011354]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.062000003
+anchor_bottom = 0.062000003
+offset_right = -0.4240036
+offset_bottom = -0.1760025
+theme = ExtResource("1_n87rw")
+text = "Leave"
+script = ExtResource("2_myx47")

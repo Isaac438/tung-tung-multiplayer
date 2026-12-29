@@ -9,6 +9,7 @@
 [ext_resource type="Theme" uid="uid://b35pwyf6b6dsf" path="res://assets/global_theme.tres" id="4_choun"]
 [ext_resource type="Script" uid="uid://diuswypjtflj0" path="res://scripts/network_manager.gd" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://cj61onyct6bvj" path="res://scenes/other_player.tscn" id="6_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://bkdsbg2owwtpc" path="res://scenes/pause_menu.tscn" id="6_ya4ey"]
 [ext_resource type="PackedScene" uid="uid://bs6r2ifpvx7tw" path="res://scenes/tung.tscn" id="7_tipki"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sugp2"]
@@ -82,14 +83,6 @@ anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="StartGameButton" type="Button" parent="ui" unique_id=700129611 groups=["lobby"]]
-offset_left = 541.5
-offset_top = 343.5
-offset_right = 610.5
-offset_bottom = 374.5
-theme = ExtResource("4_choun")
-text = "Start Game"
-
 [node name="lobbyLabel" type="Label" parent="ui" unique_id=1972477383 groups=["lobby"]]
 anchors_preset = 5
 anchor_left = 0.5
@@ -101,6 +94,27 @@ grow_horizontal = 2
 theme = ExtResource("4_choun")
 text = "Lobby"
 metadata/_edit_use_anchors_ = true
+
+[node name="StartGameButton" type="Button" parent="ui" unique_id=700129611 groups=["lobby"]]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -48.0
+offset_top = -15.5
+offset_right = 48.0
+offset_bottom = 15.5
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_choun")
+text = "Start Game"
+
+[node name="LeaveButton" type="Button" parent="ui" unique_id=1891559610 groups=["lobby"]]
+offset_right = 96.0
+offset_bottom = 31.0
+theme = ExtResource("4_choun")
+text = "Leave Game"
 
 [node name="titleBackground" type="TextureRect" parent="ui" unique_id=913560553 groups=["title"]]
 anchors_preset = 15
@@ -164,6 +178,8 @@ action_right = &"right"
 action_up = &"up"
 action_down = &"down"
 
+[node name="PauseMenu" parent="ui" unique_id=115081894 instance=ExtResource("6_ya4ey")]
+
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1679319817]
 tile_set = SubResource("TileSet_g2els")
 
@@ -183,6 +199,7 @@ other_player = ExtResource("6_o6xl0")
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
 
 [connection signal="pressed" from="ui/StartGameButton" to="NetworkManager" method="_on_start_game_button_pressed"]
+[connection signal="pressed" from="ui/LeaveButton" to="NetworkManager" method="leave_current_game"]
 [connection signal="text_changed" from="ui/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
 [connection signal="text_changed" from="ui/VBoxContainer/UsernameInput" to="ui" method="_on_username_input_text_changed"]
 [connection signal="pressed" from="ui/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

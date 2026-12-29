@@ -104,9 +104,10 @@ def join():
 @sock.route("/ws")
 def talk_to(ws):
     while True:
-        data = json.loads(ws.receive())
-        id = data.get("id")
         with registry_lock:
+            data = json.loads(ws.receive())
+            id = data.get("id")
+        
             local_player = player_registry[id]
             remote_player_position = data["position"]
             local_player["requests start"] = data["requests start"]

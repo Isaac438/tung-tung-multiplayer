@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var network_manager := $/root/World/NetworkManager
 @onready var other_players: Node2D = $/root/World/other_players
 @onready var spectating_label := $SpectatingLabel
+@onready var pause_menu := $/root/World/ui/PauseMenu
 var spectating := "-1"
 
 var url_text := ""
@@ -18,6 +19,8 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("quickjoin"):
 		_on_join_button_pressed("127.0.0.1:5001")
+	elif event.is_action_pressed("pause"):
+		pause_menu.visible = !pause_menu.visible
 
 func _on_url_text_changed(new_text: String):
 	url_text = new_text
