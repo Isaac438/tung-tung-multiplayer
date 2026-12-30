@@ -12,6 +12,8 @@ const PLAYER_LOBBY_STATE = 1
 const PLAYER_INGAME_STATE = 2
 const PLAYER_SPECTATE_STATE = 3
 
+signal lobby_code_received
+
 var local_player_registry = {
 	"0": {
 		"position": {
@@ -36,7 +38,7 @@ func start() -> void:
 		"username": global.my_info["username"]
 	}
 	
-	var join_url = "http://" + global.url + "/join"
+	var join_url = global.url + "/join"
 	print("attempting to join: ", join_url)
 	var error := request(join_url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, JSON.stringify(payload))
 	await request_completed
@@ -74,7 +76,12 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		"requests start": false
 	}
 	print("received player id")
-	var error := socket.connect_to_url("ws://"+global.url+"/ws")
+	var ws_url: String
+	if global.url.left(7) == "http://":
+		ws_url = "ws://" + global.url.lstrip("http://") + "/ws"
+	else:
+		ws_url = "ws://" + global.url + "/ws"
+	var error := socket.connect_to_url(ws_url)
 	if error != OK:
 		print("bro something was bad")
 		set_process(false)
@@ -235,6 +242,44 @@ func leave_current_game() -> void:
 	var payload := JSON.stringify({"id": global.my_info["id"]})
 	request("http://"+global.url+"/leave", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload)
 	ui.back_to_title()
+
+func get_url_from_lobby_code(lobby_code=global.lobby_code) -> void:
+	var payload = JSON.stringify({"lobby_code": lobby_code})
+	print("finding lobby: ", lobby_code)
+
+	if request_completed.is_connected(_on_lobby_code_request_completed):
+		request_completed.disconnect(_on_lobby_code_request_completed)
+
+	request_completed.connect(_on_lobby_code_request_completed)
+
+	var error = request(
+		global.lobby_registry_url + "/lobby",
+		["Content-Type: application/json"],
+		HTTPClient.METHOD_POST,
+		payload
+	)
+
+	if error != OK:
+		print("Lobby request failed: ", error)
+
+func _on_lobby_code_request_completed(result, response_code, _headers, body: PackedByteArray) -> void:
+	if request_completed.is_connected(_on_lobby_code_request_completed):
+		request_completed.disconnect(_on_lobby_code_request_completed)
+
+	if result != HTTPRequest.RESULT_SUCCESS:
+		print("requesting global server failed")
+		return
+
+	var received = JSON.parse_string(body.get_string_from_utf8())
+
+	if not received is Dictionary or not received.has("lobby_url"):
+		print("Invalid lobby response: ", received)
+		return
+
+	print(received["lobby_url"])
+	global.url = received["lobby_url"]
+
+	lobby_code_received.emit()
 
 func _on_start_game_button_pressed() -> void:
 	print("requesting start")

@@ -136,11 +136,12 @@ size_flags_horizontal = 19
 size_flags_vertical = 19
 offset_transform_enabled = true
 
-[node name="URLInput" type="LineEdit" parent="ui/VBoxContainer" unique_id=1122365106 groups=["title"]]
+[node name="LobbyCodeInput" type="LineEdit" parent="ui/VBoxContainer" unique_id=1122365106 groups=["title"]]
 layout_mode = 2
 theme = ExtResource("4_choun")
-placeholder_text = "url"
+placeholder_text = "Lobby Code"
 alignment = 1
+virtual_keyboard_type = 2
 
 [node name="UsernameInput" type="LineEdit" parent="ui/VBoxContainer" unique_id=1918399251 groups=["title"]]
 layout_mode = 2
@@ -200,6 +201,6 @@ other_player = ExtResource("6_o6xl0")
 
 [connection signal="pressed" from="ui/StartGameButton" to="NetworkManager" method="_on_start_game_button_pressed"]
 [connection signal="pressed" from="ui/LeaveButton" to="NetworkManager" method="leave_current_game"]
-[connection signal="text_changed" from="ui/VBoxContainer/URLInput" to="ui" method="_on_url_text_changed"]
+[connection signal="text_changed" from="ui/VBoxContainer/LobbyCodeInput" to="ui" method="_on_lobby_code_changed"]
 [connection signal="text_changed" from="ui/VBoxContainer/UsernameInput" to="ui" method="_on_username_input_text_changed"]
 [connection signal="pressed" from="ui/VBoxContainer/Join" to="ui" method="_on_join_button_pressed"]

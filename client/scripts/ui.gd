@@ -1,13 +1,14 @@
 extends CanvasLayer
 
 @onready var player := $/root/World/Player
-@onready var url_input := $/root/World/ui/VBoxContainer/URLInput
+@onready var lobby_code_input := $/root/World/ui/VBoxContainer/LobbyCodeInput
 @onready var network_manager := $/root/World/NetworkManager
 @onready var other_players: Node2D = $/root/World/other_players
 @onready var spectating_label := $SpectatingLabel
 @onready var pause_menu := $/root/World/ui/PauseMenu
 var spectating := "-1"
 
+var lobby_code := ""
 var url_text := ""
 
 func _ready() -> void:
@@ -17,16 +18,19 @@ func _ready() -> void:
 			child.visible = false
 	
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("quickjoin"):
-		_on_join_button_pressed("127.0.0.1:5001")
-	elif event.is_action_pressed("pause"):
+	#if event.is_action_pressed("quickjoin"):
+	#	_on_join_button_pressed("127.0.0.1:5001")
+	if event.is_action_pressed("pause"):
 		pause_menu.visible = !pause_menu.visible
 
-func _on_url_text_changed(new_text: String):
-	url_text = new_text
+func _on_lobby_code_changed(new_text: String):
+	global.lobby_code = new_text
 
-func _on_join_button_pressed(url=url_text) -> void:
-	global.url = url
+func _on_join_button_pressed() -> void:
+	network_manager.get_url_from_lobby_code()
+	await network_manager.lobby_code_received
+	print("got url and will sart loading game")
+
 	player.get_node("Camera2D").enabled = true
 	player.set_physics_process(true)
 	network_manager.start()

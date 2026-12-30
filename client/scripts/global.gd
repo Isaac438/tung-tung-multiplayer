@@ -11,4 +11,7 @@ var my_info = {
 	"username": "",
 	"id": ""
 }
-var url = ""
+
+var lobby_registry_url := "http://127.0.0.1:5002"
+var lobby_code: String = ""
+var url: String = ""

@@ -6,6 +6,11 @@ from random import uniform
 import json
 import math
 import time
+import requests
+
+# change these two vars to change your lobby registry and provide your own. url
+GLOBAL_LOBBY_REGISTRY_URL = "http://127.0.0.1:5002"
+MY_URL = "http://127.0.0.1:5001"
 
 TUNG_SPEED = 100
 TUNG_VISION_DIST = 500
@@ -46,6 +51,14 @@ player_registry = {
     }
 }
 registry_lock = threading.Lock()
+
+def register_self_to_global():
+    response = requests.post(GLOBAL_LOBBY_REGISTRY_URL+"/add", json={"url": MY_URL})
+    if response.ok:
+        data: dict = response.json()
+        print("Lobby code: ", data.get("your_lobby_code"))
+    else:
+        print("registry failed")
 
 def lose():
     global player_registry
@@ -226,7 +239,8 @@ print("starting multithreading")
 thread = threading.Thread(target=tung_update, daemon=True)
 thread.start()
 if __name__ == "__main__":
-	app.run(host="0.0.0.0", port=5001)
+    register_self_to_global()
+    app.run(host="0.0.0.0", port=5001)
 
 
 
