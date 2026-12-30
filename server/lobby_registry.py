@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, send_from_directory
 from flask_cors import CORS
 import random
 
@@ -19,6 +19,17 @@ def gen_code():
         new_code = str(random.randint(0, 9999))
 
     return new_code
+
+
+#serving the web export
+DIRECTORY = input("input the directory of the web export ")
+if DIRECTORY == "":
+    DIRECTORY = "/Users/isaacflenner/Coding/tung-tung-multiplayer/web_export"
+
+@app.route("/", defaults={"path": "index.html"})
+@app.route("/<path:path>")
+def serve(path):
+	return send_from_directory(DIRECTORY, path)
 
 @app.post("/add")
 def register_lobby():
