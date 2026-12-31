@@ -57,6 +57,10 @@ func _on_join_button_pressed() -> void:
 			child.visible = true
 	
 func back_to_title() -> void:
+	for child in get_children():
+		if child.name.begins_with("ColorRect"):
+			child.get_node("username").text = "player"
+			child.get_node("CenterContainer/TextureRect").visible = false
 	player.get_node("Camera2D").enabled = true
 	player.set_physics_process(false)
 	player.global_position = Vector2(0.0,0.0)
