@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c05kvrt8gis78"]
+
+[ext_resource type="Theme" uid="uid://b35pwyf6b6dsf" path="res://assets/global_theme.tres" id="1_pp5yt"]
+[ext_resource type="Script" uid="uid://bbswq8ejs45ab" path="res://scripts/lobby_button.gd" id="2_b0ep5"]
+
+[node name="Button" type="Button" unique_id=335046447]
+theme = ExtResource("1_pp5yt")
+text = "9127"
+script = ExtResource("2_b0ep5")

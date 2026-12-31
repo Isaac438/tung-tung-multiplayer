@@ -52,6 +52,11 @@ def lobby():
     print("received code: ", lobby_code, ", reeturning ", data)
     return data
 
+@app.get("/lobbies")
+def lobbies():
+     global lobby_registry
+     return lobby_registry
+
 @app.route("/monitor")
 def monitor():
     return lobby_registry

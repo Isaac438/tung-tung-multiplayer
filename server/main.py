@@ -9,8 +9,8 @@ import time
 import requests
 
 # change these two vars to change your lobby registry and provide your own. url
-GLOBAL_LOBBY_REGISTRY_URL = "http://127.0.0.1:5002"
-MY_URL = "http://127.0.0.1:5001"
+GLOBAL_LOBBY_REGISTRY_URL = "http://192.168.1.14:5002"
+MY_URL = "http://192.168.1.14:5001"
 
 TUNG_SPEED = 100
 TUNG_VISION_DIST = 500

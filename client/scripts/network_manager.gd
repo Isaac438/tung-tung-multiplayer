@@ -11,6 +11,7 @@ const PLAYER_HOMESCREEN_STATE = 0
 const PLAYER_LOBBY_STATE = 1
 const PLAYER_INGAME_STATE = 2
 const PLAYER_SPECTATE_STATE = 3
+const LOBBY_REGISTRY_URL = "http://127.0.0.1:5002/lobbies" #change when website is set up
 
 signal lobby_code_received
 
@@ -240,7 +241,7 @@ func leave_current_game() -> void:
 	socket.close()
 	set_process(false)
 	var payload := JSON.stringify({"id": global.my_info["id"]})
-	request("http://"+global.url+"/leave", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload)
+	request(global.url+"/leave", ["Content-Type: application/json"], HTTPClient.METHOD_POST, payload)
 	ui.back_to_title()
 
 func get_url_from_lobby_code(lobby_code=global.lobby_code) -> void:
@@ -262,7 +263,7 @@ func get_url_from_lobby_code(lobby_code=global.lobby_code) -> void:
 	if error != OK:
 		print("Lobby request failed: ", error)
 
-func _on_lobby_code_request_completed(result, response_code, _headers, body: PackedByteArray) -> void:
+func _on_lobby_code_request_completed(result, _response_code, _headers, body: PackedByteArray) -> void:
 	if request_completed.is_connected(_on_lobby_code_request_completed):
 		request_completed.disconnect(_on_lobby_code_request_completed)
 
@@ -284,3 +285,15 @@ func _on_lobby_code_request_completed(result, response_code, _headers, body: Pac
 func _on_start_game_button_pressed() -> void:
 	print("requesting start")
 	local_player_registry[global.my_info["id"]]["requests start"] = true
+
+func query_available_lobbies():
+	var error := request(LOBBY_REGISTRY_URL, ["Content-Type: application/json"], HTTPClient.METHOD_GET)
+		
+	var data = await request_completed
+	
+	if data[0] != HTTPRequest.RESULT_SUCCESS:
+		print("unable to reach global lobby server")
+		return data[0]
+	var response = JSON.parse_string(data[3].get_string_from_utf8())
+	return response
+	

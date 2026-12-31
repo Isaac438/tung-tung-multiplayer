@@ -6,6 +6,8 @@ extends CanvasLayer
 @onready var other_players: Node2D = $/root/World/other_players
 @onready var spectating_label := $SpectatingLabel
 @onready var pause_menu := $/root/World/ui/PauseMenu
+@onready var lobby_finder_screen := $/root/World/ui/LobbyFinder
+@export var lobby_button: PackedScene
 var spectating := "-1"
 
 var lobby_code := ""
@@ -25,6 +27,18 @@ func _input(event: InputEvent) -> void:
 
 func _on_lobby_code_changed(new_text: String):
 	global.lobby_code = new_text
+
+func show_find_lobby_screen() -> void:
+	for child in get_children():
+		child.visible = false
+			
+	lobby_finder_screen.visible = true
+	for lobby_button_node in lobby_finder_screen.get_node("VBoxContainer").get_children():
+		lobby_button_node.queue_free()
+	for found_lobby_code in await network_manager.query_available_lobbies():
+		var new_button = lobby_button.instantiate()
+		lobby_finder_screen.get_node("VBoxContainer").add_child(new_button)
+		new_button.text = str(found_lobby_code)
 
 func _on_join_button_pressed() -> void:
 	network_manager.get_url_from_lobby_code()
