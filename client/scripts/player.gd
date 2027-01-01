@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+@onready var flashlight: PointLight2D = $Flashlight
 
 const SPEED = 300.0
 const SPRINT_SPEED = 600.0
@@ -16,3 +17,9 @@ func _physics_process(_delta: float) -> void:
 		velocity = Vector2.ZERO
 
 	move_and_slide()
+	
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("flashlight_toggle"):
+		global.my_info["flashlight"]["on"] = !global.my_info["flashlight"]["on"]
+		flashlight.enabled = global.my_info["flashlight"]["on"]

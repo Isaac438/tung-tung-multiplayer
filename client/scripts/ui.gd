@@ -72,6 +72,7 @@ func back_to_title() -> void:
 			child.visible = false
 	
 func lose() -> void:
+	player.get_node("Flashlight").enabled = false
 	player.get_node("Camera2D").enabled = true
 	player.set_physics_process(false)
 	player.global_position = Vector2(0.0,0.0)

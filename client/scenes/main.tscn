@@ -174,6 +174,15 @@ offset_bottom = 23.0
 theme = ExtResource("4_choun")
 text = "Spectating: "
 
+[node name="TouchscreenFlashlight" type="Button" parent="ui" unique_id=1167989216 groups=["game", "touchscreen"]]
+anchors_preset = -1
+anchor_left = 0.848
+anchor_top = 0.814
+anchor_right = 0.943
+anchor_bottom = 0.866
+theme = ExtResource("4_choun")
+text = "Flasklight"
+
 [node name="VirtualJoystick" type="VirtualJoystick" parent="ui" unique_id=245437411 groups=["game", "touchscreen"]]
 anchors_preset = -1
 anchor_left = 0.2
@@ -208,6 +217,9 @@ other_player = ExtResource("6_o6xl0")
 [node name="other_players" type="Node2D" parent="." unique_id=974249247]
 
 [node name="Tung" parent="." unique_id=81683524 instance=ExtResource("7_tipki")]
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=773315323]
+color = Color(0.027409147, 0.027409151, 0.027409151, 1)
 
 [connection signal="pressed" from="ui/StartGameButton" to="NetworkManager" method="_on_start_game_button_pressed"]
 [connection signal="pressed" from="ui/LeaveButton" to="NetworkManager" method="leave_current_game"]

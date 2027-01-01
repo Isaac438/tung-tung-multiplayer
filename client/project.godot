@@ -24,6 +24,11 @@ global="*uid://fs6fxdxa7wbk"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+movie_writer/video_quality=1.0
+movie_writer/movie_file="/Users/isaacflenner/Coding/tung-tung-multiplayer/gameplay_footage/gameplay.ogv"
+
 [input]
 
 ui_accept={

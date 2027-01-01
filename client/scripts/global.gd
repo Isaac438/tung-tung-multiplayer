@@ -9,7 +9,11 @@ var touchscreen = false
 
 var my_info = {
 	"username": "",
-	"id": ""
+	"id": "",
+	"flashlight": {
+		"on": false,
+		"rotation": 0.0
+	}
 }
 
 var lobby_registry_url := "http://127.0.0.1:5002"

@@ -6,7 +6,8 @@ extends HTTPRequest
 @onready var tungtung: CharacterBody2D = $/root/World/Tung
 @onready var ui: CanvasLayer = $/root/World/ui
 
-const SMOOTHING := 15
+const MOVEMENT_SMOOTHING := 15
+const FLASHLIGHT_SMOOTHING := 15
 const PLAYER_HOMESCREEN_STATE = 0
 const PLAYER_LOBBY_STATE = 1
 const PLAYER_INGAME_STATE = 2
@@ -24,7 +25,11 @@ var local_player_registry = {
 		"id": "0",
 		"username": "tungtung",
 		"state": PLAYER_INGAME_STATE,
-		"requests start": false
+		"requests start": false,
+		"flashlight": {
+			"on": false,
+			"rotation": 0.0
+		}
 	}
 }
 var socket := WebSocketPeer.new()
@@ -74,7 +79,11 @@ func join_completed(result, response_code, _headers, body: PackedByteArray) -> v
 		"username": global.my_info["username"],
 		"id": global.my_info["id"],
 		"state": received["your_state"],
-		"requests start": false
+		"requests start": false,
+		"flashlight": {
+			"on": false,
+			"rotation": 0.0
+		}
 	}
 	print("received player id")
 	var ws_url: String
@@ -107,9 +116,19 @@ func _process(delta: float) -> void:
 		var from: Vector2 = local_player.global_position
 		var to: Dictionary = local_player_registry[local_player_id]["position"]
 		local_player.global_position = Vector2(
-			move_toward(from.x, to["x"], delta*SMOOTHING*abs(to["x"]-from.x)),
-			move_toward(from.y, to["y"], delta*SMOOTHING*abs(to["y"]-from.y)),
+			move_toward(from.x, to["x"], delta*MOVEMENT_SMOOTHING*abs(to["x"]-from.x)),
+			move_toward(from.y, to["y"], delta*MOVEMENT_SMOOTHING*abs(to["y"]-from.y)),
 		)
+		
+		#smooth flashlights
+		var flashlight := local_player.get_node_or_null("Flashlight")
+		if !flashlight:
+			continue
+			
+		flashlight.enabled = local_player_registry[local_player_id]["flashlight"]["on"]
+		var beginning: float = flashlight.global_rotation
+		var end: float = local_player_registry[local_player_id]["flashlight"]["rotation"]
+		flashlight.global_rotation = move_toward(beginning, end, delta*FLASHLIGHT_SMOOTHING*abs(end-beginning))
 
 	#endregion
 	
@@ -139,6 +158,7 @@ func _process(delta: float) -> void:
 								"x": received_player["position"]["x"],
 								"y": received_player["position"]["y"]
 							}
+							local_player_registry[received_id]["flashlight"] = received_player["flashlight"]
 							local_player_registry[received_id]["state"] = received_player["state"]
 						else:
 							#create new player
@@ -159,9 +179,22 @@ func _process(delta: float) -> void:
 								"username": received_player["username"],
 								"id": received_player["id"],
 								"state": received_player["state"],
-								"requests start": false
+								"requests start": false,
+								"flashlight": {
+									"on": true,
+									"rotation": 0.0
+								}
 							}
 												
+				
+				if len(local_player_registry) > len(received_dict):
+					#find player that should leave
+					for local_player in local_player_registry.values():
+						if local_player["id"] in received_dict:
+							continue
+						else:
+							#DESTROY THE JUICER
+							delete_player(local_player["id"])
 				
 			#sending
 			var requesting_start = local_player_registry[global.my_info["id"]]["requests start"]
@@ -174,7 +207,8 @@ func _process(delta: float) -> void:
 				"username": global.my_info["username"],
 				"id": global.my_info["id"],
 				"state": local_player_registry[global.my_info["id"]]["state"],
-				"requests start": requesting_start
+				"requests start": requesting_start,
+				"flashlight": global.my_info["flashlight"]
 			}))
 
 			if requesting_start:
@@ -234,7 +268,14 @@ func _process(delta: float) -> void:
 				print("unrecognized player state received")
 		t = 0.0
 	
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		print("intercepting close request")
+		leave_current_game()
+		socket.close()
+		
 func _exit_tree() -> void:
+	leave_current_game()
 	socket.close()
 
 func leave_current_game() -> void:
@@ -296,4 +337,18 @@ func query_available_lobbies():
 		return data[0]
 	var response = JSON.parse_string(data[3].get_string_from_utf8())
 	return response
+	
+func delete_player(id: String) -> void:
+	print("deleting player: ", id)
+	local_player_registry.erase(id)
+	var rendered_player: CharacterBody2D = other_players.get_node_or_null(id)
+	if rendered_player:
+		rendered_player.queue_free()
+		
+	var player_lobby_icon: ColorRect = ui.get_node_or_null("ColorRect"+id)
+	if player_lobby_icon:
+		player_lobby_icon.get_node("CenterContainer/TextureRect").visible = false
+		player_lobby_icon.get_node("username").text = "player"
+		
+	
 	

@@ -6,6 +6,25 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_onrkg"]
 size = Vector2(131, 127)
 
+[sub_resource type="Gradient" id="Gradient_g2els"]
+offsets = PackedFloat32Array(0, 0.6696833)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_qhqgy"]
+gradient = SubResource("Gradient_g2els")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_qhqgy"]
+offsets = PackedFloat32Array(0, 0.8959276)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_y4r1p"]
+gradient = SubResource("Gradient_qhqgy")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.8311966, 0.8995727)
+
 [node name="Player" type="CharacterBody2D" unique_id=651468521]
 script = ExtResource("1_g2els")
 
@@ -17,5 +36,17 @@ texture = ExtResource("2_g2els")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1955299317]
 position = Vector2(1.5, 0.5)
 shape = SubResource("RectangleShape2D_onrkg")
+debug_color = Color(0, 0.6, 0.69803923, 0)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=13207535]
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=1168786144]
+position = Vector2(-9, 11)
+scale = Vector2(2.3906252, 2.390625)
+texture = SubResource("GradientTexture2D_qhqgy")
+
+[node name="Flashlight" type="PointLight2D" parent="." unique_id=2078858315]
+position = Vector2(-9, 11)
+scale = Vector2(15, 15)
+enabled = false
+texture = SubResource("GradientTexture2D_y4r1p")

@@ -9,8 +9,8 @@ import time
 import requests
 
 # change these two vars to change your lobby registry and provide your own. url
-GLOBAL_LOBBY_REGISTRY_URL = "http://192.168.1.14:5002"
-MY_URL = "http://192.168.1.14:5001"
+GLOBAL_LOBBY_REGISTRY_URL = "http://127.0.0.1:5002"
+MY_URL = "http://127.0.0.1:5001"
 
 TUNG_SPEED = 100
 TUNG_VISION_DIST = 500
@@ -47,7 +47,11 @@ player_registry = {
         "id": "0",
         "username": "tung",
         "state": PLAYER_INGAME_STATE,
-        "requests start": false
+        "requests start": false,
+        "flashlight": {
+            "on": False,
+            "rotation": 0.0
+        }
     }
 }
 registry_lock = threading.Lock()
@@ -86,9 +90,10 @@ def start():
             }
 
 def gen_id():
-    global players_joined
-    players_joined += 1
-    return str(players_joined)
+    loops = 1
+    while str(loops) in player_registry:
+        loops += 1
+    return str(loops)
 
 @app.route("/monitor")
 def players():
@@ -96,6 +101,7 @@ def players():
 
 @app.post("/join")
 def join():
+    print("someone wants to join")
     data = request.get_json()
     name = data.get("username")
     id = gen_id()
@@ -108,7 +114,11 @@ def join():
             "id": id,
             "username": name,
             "state": PLAYER_LOBBY_STATE,
-            "requests start": false
+            "requests start": false,
+            "flashlight": {
+                "on": False,
+                "rotation": 0.0
+            }
         }
     return {"your_id": id,
             "your_pos": player_registry[id]["position"],
@@ -126,6 +136,7 @@ def talk_to(ws):
             local_player["requests start"] = data["requests start"]
             local_player["position"]["x"] = remote_player_position["x"]
             local_player["position"]["y"] = remote_player_position["y"]
+            local_player["flashlight"] = data["flashlight"]
         ws.send(json.dumps(player_registry))
 
 @app.post("/leave")
@@ -133,6 +144,7 @@ def leave():
     data = request.get_json()
     id = data.get("id")
     with registry_lock:
+        print("removing player", id)
         player_registry.pop(id)
     return {
         "OK": True
@@ -234,11 +246,12 @@ def tung_update():
                 tung_pos["y"] += (dy / distance) * step
 
         #time.sleep(0.01)
-print("starting multithreading")
-# daemon=True ensures the thread stops when the main Flask server stops
-thread = threading.Thread(target=tung_update, daemon=True)
-thread.start()
+
 if __name__ == "__main__":
+    print("starting multithreading")
+    # daemon=True ensures the thread stops when the main Flask server stops
+    thread = threading.Thread(target=tung_update, daemon=True)
+    thread.start()
     register_self_to_global()
     app.run(host="0.0.0.0", port=5001)
 
