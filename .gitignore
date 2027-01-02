@@ -1,6 +1,8 @@
 __pycache__/
 *.py[cod]
 
+.vscode/
+
 #ignore ds_store
 .DS_Store
 

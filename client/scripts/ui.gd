@@ -104,10 +104,13 @@ func start_spectate() -> void:
 			break
 		
 func set_spectating(other_player_id: String) -> void:
-	spectating = other_player_id
-	other_players.get_node(spectating).get_node("Camera2D").enabled = false
+	var other_camera: Camera2D = other_players.get_node_or_null(spectating+"/Camera2D")
+	if other_camera:
+		other_camera.enabled = false
+	global.spectating = other_player_id
+	$SpectatingLabel.text = "Spectating: " + other_player_id
 	other_players.get_node(other_player_id).get_node("Camera2D").enabled = true
-		
+
 func enter_game() -> void:
 	player.set_physics_process(true)
 	player.get_node("Camera2D").enabled = true
@@ -129,3 +132,5 @@ func enter_game() -> void:
 
 func _on_username_input_text_changed(new_text: String) -> void:
 	global.my_info["username"] = new_text
+
+		

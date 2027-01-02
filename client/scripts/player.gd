@@ -5,6 +5,8 @@ extends CharacterBody2D
 const SPEED = 300.0
 const SPRINT_SPEED = 600.0
 
+func _ready() -> void:
+	set_physics_process(false)
 
 func _physics_process(_delta: float) -> void:
 	var direction = Input.get_vector("left", "right", "up", "down")

@@ -223,6 +223,12 @@ func _process(delta: float) -> void:
 			
 			
 		#region update lobby screen and player states
+		if local_player_registry[global.my_info["id"]]["state"] == PLAYER_SPECTATE_STATE:
+			for other_player_node in other_players.get_children():
+				if other_player_node.get_meta("state") == PLAYER_INGAME_STATE:
+					ui.set_spectating(other_player_node.name)
+					break
+
 		for local_player in local_player_registry.values():
 			if local_player["id"] == "0":
 				continue
@@ -231,15 +237,9 @@ func _process(delta: float) -> void:
 				var other_player_node: CharacterBody2D = other_players.get_node_or_null(local_player["id"])
 				if other_player_node:
 					other_player_node.set_meta("state", local_player["state"])
-				else:
-					local_player_registry.erase(local_player["id"])
-					#other_player_node.queue_free()
-		
-			if local_player_registry[global.my_info["id"]]["state"] == PLAYER_SPECTATE_STATE:
-				for other_player_node in other_players.get_children():
-					if other_player_node.get_meta("state") == PLAYER_INGAME_STATE:
-						ui.set_spectating(other_player_node.name)
-						break
+				#else:
+				#	local_player_registry.erase(local_player["id"])
+				#	#other_player_node.queue_free()
 		
 			if int(local_player["id"]) > 8:
 				continue
